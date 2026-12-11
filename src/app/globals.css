@@ -1,28 +1,47 @@
 @import 'tailwindcss';
 
+/* SJoy brand, taken from the logo: violet to pink on deep purple. */
 @theme {
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --color-brand-50: #eef5fe;
-  --color-brand-100: #cce3fd;
-  --color-brand-200: #9dc8f7;
-  --color-brand-500: #2370cd;
-  --color-brand-600: #1b64be;
-  --color-brand-700: #1757ac;
-  --color-ink: #191919;
-  --color-ink-2: #666666;
+  --color-brand-50: #f5f1ff;
+  --color-brand-100: #ede5ff;
+  --color-brand-200: #ddceff;
+  --color-brand-300: #c4a6ff;
+  --color-brand-400: #a876fb;
+  --color-brand-500: #8f4ef5;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6a27d4;
+  --color-brand-800: #5720ad;
+  --color-brand-900: #461d88;
+  --color-accent-500: #ec4899;
+  --color-accent-600: #db2777;
+  /* Sidebar and login panel */
+  --color-night-950: #10071f;
+  --color-night-900: #150a2b;
+  --color-night-800: #1f1040;
+  --color-canvas: #f6f4fb;
+  --color-ink: #1c1530;
+  --color-ink-2: #6b6480;
+  --shadow-card: 0 1px 2px rgb(28 21 48 / 0.04), 0 2px 8px -2px rgb(28 21 48 / 0.06);
+  --shadow-lift: 0 4px 6px -2px rgb(28 21 48 / 0.05), 0 12px 24px -6px rgb(28 21 48 / 0.1);
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 :root {
   color-scheme: light;
-  /* Chart roles (dataviz reference palette, light mode, validated). */
+  /* Chart roles (light mode). Series 1/2 are the brand violet and pink: validated for
+     colour-blind separation and 3:1 contrast on white with the dataviz palette checker. */
   --chart-surface: #ffffff;
-  --chart-text: #191919;
-  --chart-text-2: #666666;
-  --chart-grid: #e7e7e7;
-  --chart-axis: #c2c2c2;
-  --series-1: #257de0;
-  --series-2: #f47230;
-  /* Status: always shown with a label, never color alone. */
+  --chart-text: #1c1530;
+  --chart-text-2: #6b6480;
+  --chart-grid: #ebe8f2;
+  --chart-axis: #c9c4d6;
+  --chart-hover: #f4f1fb;
+  --series-1: #7c3aed;
+  --series-2: #db2777;
+  /* Status: always shown with a label, never colour alone. */
   --status-good: #0aac23;
   --status-warning: #fbb315;
   --status-serious: #f18a59;
@@ -30,43 +49,54 @@
 }
 
 body {
-  @apply bg-gray-50 text-ink antialiased;
+  @apply bg-canvas text-ink antialiased;
 }
 
 @layer components {
+  .gradient-brand {
+    background-image: linear-gradient(135deg, #7c3aed 0%, #b62bd9 55%, #db2777 100%);
+  }
+  .text-gradient-brand {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(90deg, #c4a6ff 0%, #f472b6 100%);
+  }
   .card {
-    @apply rounded-xl bg-white shadow-xs ring-1 ring-black/5;
+    @apply rounded-2xl bg-white shadow-card ring-1 ring-ink/5;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-60;
   }
   /* Use with .btn: class="btn btn-primary" */
   .btn-primary {
-    @apply bg-brand-600 text-white hover:bg-brand-700;
+    @apply bg-brand-600 text-white shadow-sm shadow-brand-600/30 hover:bg-brand-700;
+  }
+  .btn-gradient {
+    @apply text-white shadow-md shadow-brand-600/30 hover:brightness-110;
+    background-image: linear-gradient(135deg, #7c3aed 0%, #b62bd9 55%, #db2777 100%);
   }
   .btn-secondary {
-    @apply bg-white text-gray-800 ring-1 ring-gray-300 hover:bg-gray-50;
+    @apply bg-white text-gray-800 shadow-xs ring-1 ring-gray-200 hover:bg-gray-50 hover:ring-gray-300;
   }
   .btn-danger {
-    @apply bg-red-600 text-white hover:bg-red-700;
+    @apply bg-red-600 text-white shadow-sm shadow-red-600/20 hover:bg-red-700;
   }
   .btn-good {
-    @apply bg-green-700 text-white hover:bg-green-800;
+    @apply bg-green-700 text-white shadow-sm shadow-green-700/20 hover:bg-green-800;
   }
   .input {
-    @apply block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-gray-900 ring-1 ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-brand-600 focus:outline-none;
+    @apply block w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-xs ring-1 ring-gray-200 transition placeholder:text-gray-400 focus:ring-2 focus:ring-brand-500 focus:outline-none;
   }
   .label {
-    @apply mb-1 block text-sm font-medium text-gray-700;
+    @apply mb-1.5 block text-sm font-medium text-gray-700;
   }
   .tbl {
     @apply w-full text-left text-sm;
   }
   .tbl th {
-    @apply border-b border-gray-200 bg-gray-50 px-4 py-2.5 text-xs font-semibold tracking-wide text-gray-600 uppercase;
+    @apply border-b border-gray-100 bg-gray-50/80 px-4 py-3 text-[11px] font-semibold tracking-wider text-gray-500 uppercase;
   }
   .tbl td {
-    @apply border-b border-gray-100 px-4 py-3 align-middle;
+    @apply border-b border-gray-100 px-4 py-3.5 align-middle;
   }
   .tbl tbody tr:last-child td {
     @apply border-b-0;
@@ -75,6 +105,6 @@ body {
     @apply text-right tabular-nums;
   }
   .row-link {
-    @apply cursor-pointer hover:bg-gray-50;
+    @apply cursor-pointer transition-colors hover:bg-brand-50/60;
   }
 }

@@ -50,11 +50,11 @@ export function Modal({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-white p-0 shadow-xl backdrop:bg-black/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-0 shadow-2xl ring-1 ring-ink/5 backdrop:bg-night-950/50 backdrop:backdrop-blur-sm"
       aria-labelledby="modal-title"
     >
-      <div className="p-6">
-        <h2 id="modal-title" className="text-lg font-semibold text-gray-900">
+      <div className="p-6 sm:p-7">
+        <h2 id="modal-title" className="text-lg font-bold tracking-tight text-gray-900">
           {title}
         </h2>
         <div className="mt-3">{children}</div>

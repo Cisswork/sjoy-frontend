@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Inbox } from 'lucide-react';
 import type { Availability, HostVerification, UserStatus } from '@/lib/types';
 
 export function PageHeader({
@@ -14,16 +14,16 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6">
+    <div className="mb-7">
       {back && (
-        <Link href={back.href} className="mb-2 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800">
+        <Link href={back.href} className="mb-3 inline-flex items-center gap-1 rounded-lg py-0.5 pr-2 text-sm font-medium text-gray-500 hover:text-brand-700">
           <ChevronLeft className="size-4" aria-hidden />
           {back.label}
         </Link>
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{title}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-[28px]">{title}</h1>
           {subtitle && <div className="mt-1 text-sm text-gray-500">{subtitle}</div>}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -48,8 +48,8 @@ export function Card({
   return (
     <section className={`card ${className}`}>
       {(title || actions) && (
-        <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-3.5">
-          {title && <h2 className="text-sm font-semibold text-gray-900">{title}</h2>}
+        <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4 sm:px-6">
+          {title && <h2 className="text-[15px] font-semibold text-gray-900">{title}</h2>}
           {actions}
         </div>
       )}
@@ -67,14 +67,14 @@ const TONES: Record<Tone, { bg: string; dot: string }> = {
   critical: { bg: 'bg-red-50 ring-red-600/20', dot: 'var(--status-critical)' },
   neutral: { bg: 'bg-gray-50 ring-gray-500/20', dot: '#9ca3af' },
   info: { bg: 'bg-brand-50 ring-brand-600/20', dot: 'var(--series-1)' },
-  vip: { bg: 'bg-violet-50 ring-violet-600/20', dot: '#6a4ce2' },
+  vip: { bg: 'bg-pink-50 ring-pink-600/20', dot: 'var(--series-2)' },
 };
 
 // A label with a colored dot. The text always says the state; the color only supports it.
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: React.ReactNode }) {
   const t = TONES[tone];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap text-gray-800 ring-1 ring-inset ${t.bg}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-gray-800 ring-1 ring-inset ${t.bg}`}>
       <span className="size-1.5 shrink-0 rounded-full" style={{ background: t.dot }} aria-hidden />
       {children}
     </span>
@@ -124,7 +124,7 @@ export function Avatar({ name, url, size = 36 }: { name: string; url?: string; s
   }
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-gray-200 font-semibold text-gray-600"
+      className="gradient-brand inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white"
       style={{ width: size, height: size, fontSize: size * 0.42 }}
       aria-hidden
     >
@@ -135,8 +135,11 @@ export function Avatar({ name, url, size = 36 }: { name: string; url?: string; s
 
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="px-6 py-12 text-center">
-      <p className="text-sm font-medium text-gray-700">{title}</p>
+    <div className="flex flex-col items-center px-6 py-14 text-center">
+      <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-500" aria-hidden>
+        <Inbox className="size-6" />
+      </span>
+      <p className="text-sm font-semibold text-gray-800">{title}</p>
       {hint && <p className="mt-1 text-sm text-gray-500">{hint}</p>}
     </div>
   );
@@ -162,7 +165,7 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'error' | 
     success: 'bg-green-50 text-green-800 ring-green-600/20',
   }[tone];
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-lg px-3.5 py-2.5 text-sm ring-1 ring-inset ${cls}`}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-xl px-4 py-3 text-sm ring-1 ring-inset ${cls}`}>
       {children}
     </div>
   );
@@ -177,7 +180,7 @@ export function LinkTabs({ tabs }: { tabs: { href: string; label: string; active
           key={t.href}
           href={t.href}
           aria-current={t.active ? 'page' : undefined}
-          className={`-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap ${
+          className={`-mb-px flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap ${
             t.active ? 'border-brand-600 text-brand-700' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-800'
           }`}
         >

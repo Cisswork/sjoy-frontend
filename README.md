@@ -63,6 +63,10 @@ Other scripts: `npm run build`, `npm start` (the production server), and `npm ru
    ```
    After each `git pull`, run `npm ci && npm run build && pm2 restart sjoy-admin`.
 
+   Do not add `--omit=dev` here, unlike the backend: the build needs Tailwind and TypeScript, which are dev
+   packages. If a build ever fails with `Cannot find module`, install again with `npm ci --include=dev`, then delete
+   the old build with `rm -rf .next` before you build. A failed build leaves its error in the `.next` cache.
+
 ## Notes
 
 - **Sessions:** a session ends after 12 hours, or after 2 hours unused. When it ends the panel goes back to

@@ -80,7 +80,7 @@ export function ColumnChart({ rows, series, unit, title }: { rows: ChartRow[]; s
           const visible = series.filter((s) => (r.values[s.key] ?? 0) > 0);
           return (
             <g key={r.date}>
-              {active === i && <rect x={x0} y={TOP} width={slot} height={plotH} fill="#f3f4f6" />}
+              {active === i && <rect x={x0} y={TOP} width={slot} height={plotH} fill="var(--chart-hover)" />}
               {series.map((s) => {
                 const v = r.values[s.key] ?? 0;
                 if (v <= 0) return null;
@@ -125,7 +125,7 @@ export function ColumnChart({ rows, series, unit, title }: { rows: ChartRow[]; s
 
       {tip && (
         <div
-          className="pointer-events-none absolute z-10 min-w-36 rounded-lg bg-white px-3 py-2 text-xs shadow-lg ring-1 ring-black/10"
+          className="pointer-events-none absolute z-10 min-w-36 rounded-xl bg-white px-3.5 py-2.5 text-xs shadow-lift ring-1 ring-ink/10"
           style={{ top: 8, left: flip ? undefined : tipLeft + 10, right: flip ? width - tipLeft + 10 : undefined }}
           role="status"
         >

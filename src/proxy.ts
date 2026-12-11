@@ -13,5 +13,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Pages only: not the login page, KYC file downloads, build assets or the icon.
-  matcher: ['/((?!_next/static|_next/image|login|files/|icon.svg|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|login|files/|icon|apple-icon|favicon.ico).*)'],
 };
