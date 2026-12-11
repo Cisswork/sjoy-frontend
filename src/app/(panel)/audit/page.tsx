@@ -17,22 +17,79 @@ const ACTIONS: Record<string, string> = {
   'auth.login': 'Logged in',
   'auth.logout': 'Logged out',
   'auth.password_change': 'Changed own password',
-  'admin.create': 'Created admin (server)',
-  'admin.password_reset': 'Reset admin password (server)',
-  'admin.status': 'Enabled/disabled admin (server)',
+  'admin.create': 'Added admin',
+  'admin.update': 'Changed admin name / role',
+  'admin.password_reset': 'Reset admin password',
+  'admin.status': 'Enabled/disabled admin',
+  'payout.paid': 'Marked payout paid',
+  'payout.reject': 'Rejected payout',
+  'payout.details_view': 'Viewed payout bank / UPI details',
+  'settings.update': 'Changed prices / settings',
+  'package.create': 'Added coin package',
+  'package.update': 'Changed coin package',
+  'gift.create': 'Added gift',
+  'gift.update': 'Changed gift',
 };
 
-type D = Record<string, unknown> & { before?: { status?: string }; after?: { status?: string } };
+type D = Record<string, unknown> & { before?: Record<string, unknown>; after?: Record<string, unknown> };
+
+const show = (v: unknown) => (v === null || v === undefined ? 'none' : Array.isArray(v) ? v.join(', ') : String(v));
+
+// "price 99 → 109" for each field that changed.
+function Changes({ d }: { d: D }) {
+  const after = d.after ?? {};
+  const keys = Object.keys(after);
+  if (!keys.length) return <>—</>;
+  return (
+    <ul className="space-y-0.5">
+      {keys.map((k) => (
+        <li key={k}>
+          <span className="text-gray-500">{k}</span>{' '}
+          {d.before && k in d.before && <>{show(d.before[k])} → </>}
+          <strong className="font-medium text-gray-900">{show(after[k])}</strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function summary(e: AuditEntry) {
   const d = (e.details ?? {}) as D;
   const reason = typeof d.reason === 'string' ? d.reason : null;
+  // Actions run from the server shell have no admin.
+  const viaServer = e.admin ? '' : ' (server)';
   switch (e.action) {
+    case 'payout.paid':
+      return (
+        <>
+          {show(d.coins)} coins as <strong className="font-medium text-gray-900">₹{show(d.amountInr)}</strong>, ref {show(d.reference)}
+          {typeof d.note === 'string' && <span className="block text-gray-600">“{d.note}”</span>}
+        </>
+      );
+    case 'payout.reject':
+      return (
+        <>
+          {show(d.coins)} coins
+          {reason && <span className="block text-gray-600">“{reason}”</span>}
+        </>
+      );
+    case 'payout.details_view':
+      return `Payout of ${show(d.host)}`;
+    case 'settings.update':
+    case 'package.create':
+    case 'package.update':
+    case 'gift.create':
+    case 'gift.update':
+    case 'admin.update':
+      return <Changes d={d} />;
+    case 'admin.password_reset':
+      return `New password${viaServer}`;
     case 'user.status':
     case 'admin.status':
       return (
         <>
-          {d.before?.status} → <strong className="font-medium text-gray-900">{d.after?.status}</strong>
+          {show(d.before?.status)} → <strong className="font-medium text-gray-900">{show(d.after?.status)}</strong>
+          {viaServer}
           {reason && <span className="block text-gray-600">“{reason}”</span>}
         </>
       );
@@ -47,7 +104,7 @@ function summary(e: AuditEntry) {
     case 'kyc.document_view':
       return `${String(d.document ?? '')} of ${String(d.user ?? '')}`;
     case 'admin.create':
-      return `${String(d.email ?? '')} as ${String(d.role ?? '')}`;
+      return `${String(d.email ?? '')} as ${String(d.role ?? '')}${viaServer}`;
     default:
       return e.details ? JSON.stringify(e.details) : '—';
   }
@@ -55,8 +112,19 @@ function summary(e: AuditEntry) {
 
 function Target({ e }: { e: AuditEntry }) {
   if (!e.targetId) return <>—</>;
-  if (e.targetType === 'user') {
-    const href = e.action.startsWith('host.') ? `/hosts/${e.targetId}` : `/users/${e.targetId}`;
+  const href =
+    e.targetType === 'user'
+      ? e.action.startsWith('host.')
+        ? `/hosts/${e.targetId}`
+        : `/users/${e.targetId}`
+      : e.targetType === 'payout'
+        ? `/payouts/${e.targetId}`
+        : e.targetType === 'package'
+          ? '/settings?tab=packages'
+          : e.targetType === 'gift'
+            ? '/settings?tab=gifts'
+            : null;
+  if (href) {
     return (
       <Link href={href} className="font-mono text-xs text-brand-700 hover:underline">
         {e.targetId}
@@ -104,7 +172,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <label htmlFor="target" className="label">
             Changed item
           </label>
-          <input id="target" name="target" defaultValue={target} placeholder="usr_12 or kyc_3" className="input" />
+          <input id="target" name="target" defaultValue={target} placeholder="usr_12, pay_4, adm_2…" className="input" />
         </div>
         <div>
           <label htmlFor="admin" className="label">

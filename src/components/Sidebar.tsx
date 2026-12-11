@@ -4,7 +4,20 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { BadgeCheck, LayoutDashboard, LogOut, Menu, ScrollText, UserCog, Users, X } from 'lucide-react';
+import {
+  BadgeCheck,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ReceiptIndianRupee,
+  ScrollText,
+  ShieldCheck,
+  SlidersHorizontal,
+  UserCog,
+  Users,
+  Wallet,
+  X,
+} from 'lucide-react';
 import mark from '@/assets/sjoy-mark.png';
 import { logout } from '@/app/(panel)/actions';
 
@@ -12,14 +25,18 @@ const ICONS = {
   dashboard: LayoutDashboard,
   users: Users,
   hosts: BadgeCheck,
+  payouts: Wallet,
+  payments: ReceiptIndianRupee,
+  settings: SlidersHorizontal,
+  admins: ShieldCheck,
   audit: ScrollText,
   account: UserCog,
 };
 
-export type NavSection = 'Overview' | 'Manage' | 'System';
+export type NavSection = 'Overview' | 'Manage' | 'Money' | 'System';
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; section: NavSection; badge?: number };
 
-const SECTIONS: NavSection[] = ['Overview', 'Manage', 'System'];
+const SECTIONS: NavSection[] = ['Overview', 'Manage', 'Money', 'System'];
 
 function isActive(pathname: string, href: string) {
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);

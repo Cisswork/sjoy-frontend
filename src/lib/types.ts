@@ -8,7 +8,13 @@ export type Permission =
   | 'hosts.view'
   | 'hosts.review'
   | 'kyc.documents'
-  | 'audit.view';
+  | 'audit.view'
+  | 'payouts.view'
+  | 'payouts.manage'
+  | 'payments.view'
+  | 'settings.view'
+  | 'settings.edit'
+  | 'admins.manage';
 
 export interface Admin {
   id: string;
@@ -241,11 +247,81 @@ export interface Dashboard {
   series: DaySummary[];
 }
 
+export type PayoutStatus = 'pending' | 'paid' | 'rejected';
+
+export interface Payout {
+  id: string;
+  coins: number;
+  method: 'upi' | 'bank';
+  status: PayoutStatus;
+  rejectReason: string | null;
+  reference: string | null;
+  paidAmountInr: number | null;
+  processedBy: AdminRef | null;
+  createdAt: string;
+  processedAt: string | null;
+}
+
+export interface PayoutItem extends Payout {
+  host: AdminUser;
+}
+
+export type PayoutDetails = { vpa: string } | { accountName: string; accountNumber: string; ifsc: string };
+
+export interface PayoutView {
+  payout: Payout;
+  host: AdminUser;
+  details: PayoutDetails | null;
+  detailsHidden: boolean;
+  history: Payout[];
+}
+
+export interface PaymentItem extends OrderItem {
+  user: { id: string; displayName: string; avatarUrl: string; dialCode: string; phone: string };
+}
+
+export interface Settings {
+  voiceCoinsPerMinute: number;
+  videoCoinsPerMinute: number;
+  hostSharePercent: number;
+  vipName: string;
+  vipPriceInr: number;
+  vipValidityDays: number;
+  vipBenefits: string[];
+  roomEntryFeeCoins: number | null;
+}
+
+export interface CoinPackage {
+  id: string;
+  coins: number;
+  priceInr: number;
+  isPopular: boolean;
+  isActive: boolean;
+  sortOrder: number;
+  sold: number;
+  createdAt: string;
+}
+
+export interface Gift {
+  id: string;
+  name: string;
+  icon: string;
+  priceCoins: number;
+  isActive: boolean;
+  sortOrder: number;
+  sent: number;
+  createdAt: string;
+}
+
+export interface AdminAccount extends Admin {
+  lockedUntil: string | null;
+}
+
 export interface AuditEntry {
   id: string;
   action: string;
   admin: AdminRef | null;
-  targetType: 'user' | 'admin' | 'verification' | null;
+  targetType: 'user' | 'admin' | 'verification' | 'payout' | 'package' | 'gift' | null;
   targetId: string | null;
   details: Record<string, unknown> | null;
   ip: string;
@@ -258,4 +334,6 @@ export interface ActionState {
   ok?: string;
   // What was typed, so the form shows it again after React resets it on an error.
   fields?: Record<string, string>;
+  // A new admin password, shown once.
+  secret?: string;
 }

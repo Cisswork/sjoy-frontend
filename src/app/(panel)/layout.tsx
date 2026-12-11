@@ -1,24 +1,34 @@
 import { Clock, Search } from 'lucide-react';
-import { get, getMe } from '@/lib/api';
+import { getMe, request, type Query } from '@/lib/api';
 import { can } from '@/lib/permissions';
 import { fmtDateTime } from '@/lib/format';
 import { Sidebar, type NavItem } from '@/components/Sidebar';
 import { UserMenu } from '@/components/UserMenu';
-import type { HostQueueItem, Page } from '@/lib/types';
+import type { Page } from '@/lib/types';
 
 // Every page in here needs a logged-in admin; getMe sends anyone else to /login.
 export const dynamic = 'force-dynamic';
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const me = await getMe();
-  const pendingKyc = can(me, 'hosts.view')
-    ? (await get<Page<HostQueueItem>>('/hosts', { verification: 'pending', limit: 1 })).total
-    : 0;
+  // Waiting work for the menu badges. A failed count shows no badge instead of breaking every page.
+  const count = async (path: string, query: Query) => {
+    const r = await request<Page<unknown>>('GET', path, { query });
+    return r.ok ? r.data.total : 0;
+  };
+  const [pendingKyc, pendingPayouts] = await Promise.all([
+    can(me, 'hosts.view') ? count('/hosts', { verification: 'pending', limit: 1 }) : 0,
+    can(me, 'payouts.view') ? count('/payouts', { status: 'pending', limit: 1 }) : 0,
+  ]);
 
   const all: (NavItem & { show: boolean })[] = [
     { show: can(me, 'dashboard.view'), section: 'Overview', href: '/', label: 'Dashboard', icon: 'dashboard' },
     { show: can(me, 'users.view'), section: 'Manage', href: '/users', label: 'Users', icon: 'users' },
     { show: can(me, 'hosts.view'), section: 'Manage', href: '/hosts', label: 'Hosts & KYC', icon: 'hosts', badge: pendingKyc },
+    { show: can(me, 'payouts.view'), section: 'Money', href: '/payouts', label: 'Payouts', icon: 'payouts', badge: pendingPayouts },
+    { show: can(me, 'payments.view'), section: 'Money', href: '/payments', label: 'Payments', icon: 'payments' },
+    { show: can(me, 'settings.view'), section: 'System', href: '/settings', label: 'Prices & settings', icon: 'settings' },
+    { show: can(me, 'admins.manage'), section: 'System', href: '/admins', label: 'Admins', icon: 'admins' },
     { show: can(me, 'audit.view'), section: 'System', href: '/audit', label: 'Audit log', icon: 'audit' },
     { show: true, section: 'System', href: '/account', label: 'My account', icon: 'account' },
   ];

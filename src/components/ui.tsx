@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ChevronLeft, Inbox } from 'lucide-react';
-import type { Availability, HostVerification, UserStatus } from '@/lib/types';
+import type { Availability, HostVerification, OrderItem, PayoutStatus, UserStatus } from '@/lib/types';
 
 export function PageHeader({
   title,
@@ -105,6 +105,25 @@ const APPLICATION: Record<'pending' | 'approved' | 'rejected', [Tone, string]> =
 };
 export const ApplicationBadge = ({ status }: { status: 'pending' | 'approved' | 'rejected' }) => (
   <Badge tone={APPLICATION[status][0]}>{APPLICATION[status][1]}</Badge>
+);
+
+const PAYOUT: Record<PayoutStatus, [Tone, string]> = {
+  pending: ['warning', 'Waiting'],
+  paid: ['good', 'Paid'],
+  rejected: ['critical', 'Rejected'],
+};
+export const PayoutStatusBadge = ({ status }: { status: PayoutStatus }) => <Badge tone={PAYOUT[status][0]}>{PAYOUT[status][1]}</Badge>;
+
+const ORDER: Record<OrderItem['status'], [Tone, string]> = {
+  paid: ['good', 'Paid'],
+  pending: ['warning', 'Pending'],
+  failed: ['critical', 'Failed'],
+};
+export const OrderStatusBadge = ({ status }: { status: OrderItem['status'] }) => <Badge tone={ORDER[status][0]}>{ORDER[status][1]}</Badge>;
+
+// Shown / hidden in the app (coin packages and gifts).
+export const VisibilityBadge = ({ active }: { active: boolean }) => (
+  <Badge tone={active ? 'good' : 'neutral'}>{active ? 'Shown in app' : 'Hidden'}</Badge>
 );
 
 const AVAILABILITY: Record<Availability, [Tone, string]> = {

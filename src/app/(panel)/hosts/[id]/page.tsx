@@ -133,6 +133,11 @@ export default async function HostPage({ params, searchParams }: Props) {
               ))}
             </dl>
             <p className="mt-3 text-xs text-gray-500">Earnings and payouts are in coins.</p>
+            {can(me, 'payouts.view') && (
+              <Link href={`/payouts?status=all&host=${u.id}`} className="mt-3 inline-block text-sm font-semibold text-brand-700 hover:underline">
+                See payout requests
+              </Link>
+            )}
           </Card>
         </div>
       </div>

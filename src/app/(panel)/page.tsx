@@ -96,6 +96,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             value={fmtNumber(d.pending.payouts)}
             icon={Wallet}
             note={d.pending.payouts ? `${fmtNumber(d.pending.payoutCoins)} coins requested` : 'None waiting'}
+            href={can(me, 'payouts.view') ? '/payouts' : undefined}
             attention={d.pending.payouts > 0}
           />
           <StatTile
