@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
+  Activity,
   BadgeCheck,
+  Flag,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -25,6 +27,8 @@ const ICONS = {
   dashboard: LayoutDashboard,
   users: Users,
   hosts: BadgeCheck,
+  reports: Flag,
+  live: Activity,
   payouts: Wallet,
   payments: ReceiptIndianRupee,
   settings: SlidersHorizontal,

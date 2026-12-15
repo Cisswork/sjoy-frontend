@@ -16,15 +16,18 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     const r = await request<Page<unknown>>('GET', path, { query });
     return r.ok ? r.data.total : 0;
   };
-  const [pendingKyc, pendingPayouts] = await Promise.all([
+  const [pendingKyc, pendingPayouts, openReports] = await Promise.all([
     can(me, 'hosts.view') ? count('/hosts', { verification: 'pending', limit: 1 }) : 0,
     can(me, 'payouts.view') ? count('/payouts', { status: 'pending', limit: 1 }) : 0,
+    can(me, 'reports.view') ? count('/reports', { status: 'open', limit: 1 }) : 0,
   ]);
 
   const all: (NavItem & { show: boolean })[] = [
     { show: can(me, 'dashboard.view'), section: 'Overview', href: '/', label: 'Dashboard', icon: 'dashboard' },
+    { show: can(me, 'live.view'), section: 'Overview', href: '/live', label: 'Live now', icon: 'live' },
     { show: can(me, 'users.view'), section: 'Manage', href: '/users', label: 'Users', icon: 'users' },
     { show: can(me, 'hosts.view'), section: 'Manage', href: '/hosts', label: 'Hosts & KYC', icon: 'hosts', badge: pendingKyc },
+    { show: can(me, 'reports.view'), section: 'Manage', href: '/reports', label: 'Reports', icon: 'reports', badge: openReports },
     { show: can(me, 'payouts.view'), section: 'Money', href: '/payouts', label: 'Payouts', icon: 'payouts', badge: pendingPayouts },
     { show: can(me, 'payments.view'), section: 'Money', href: '/payments', label: 'Payments', icon: 'payments' },
     { show: can(me, 'settings.view'), section: 'System', href: '/settings', label: 'Prices & settings', icon: 'settings' },

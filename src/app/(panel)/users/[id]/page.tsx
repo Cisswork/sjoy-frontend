@@ -14,11 +14,13 @@ import {
   LinkTabs,
   PageHeader,
   Pagination,
+  ReportBadge,
   UserStatusBadge,
   VerificationBadge,
 } from '@/components/ui';
 import { Forbidden } from '@/components/Forbidden';
 import { StatusForm } from './StatusForm';
+import { CoinsForm } from './CoinsForm';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -122,7 +124,9 @@ export default async function UserPage({ params, searchParams }: Props) {
       </div>
 
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Stat label="Coin balance" value={fmtNumber(u.coinBalance)} />
+        <Stat label="Coin balance" value={fmtNumber(u.coinBalance)}>
+          {can(me, 'coins.adjust') && <CoinsForm userId={u.id} name={u.displayName} balance={u.coinBalance} />}
+        </Stat>
         <Stat label="Paid in total" value={fmtInr(stats.amountPaidInr)} note={`${fmtNumber(stats.coinsPurchased)} coins bought`} />
         <Stat label="Coins spent" value={fmtNumber(stats.coinsSpent)} />
         <Stat label="Calls" value={fmtNumber(stats.callsMade + stats.callsReceived)} note={`${fmtNumber(stats.callsMade)} made · ${fmtNumber(stats.callsReceived)} received`} />
@@ -135,23 +139,24 @@ export default async function UserPage({ params, searchParams }: Props) {
         <div className="px-4 pt-2">
           <LinkTabs tabs={tabs.map((t) => ({ href: `/users/${u.id}${t.key === 'ledger' ? '' : `?tab=${t.key}`}`, label: t.label, active: t.key === tab }))} />
         </div>
-        <TabContent userId={u.id} tab={tab} page={page} />
+        <TabContent userId={u.id} tab={tab} page={page} canReports={can(me, 'reports.view')} />
       </Card>
     </>
   );
 }
 
-function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
+function Stat({ label, value, note, children }: { label: string; value: string; note?: string; children?: React.ReactNode }) {
   return (
     <div className="card p-4">
       <p className="text-sm text-gray-500">{label}</p>
       <p className="mt-1 text-xl font-semibold text-gray-900">{value}</p>
       {note && <p className="mt-0.5 text-xs text-gray-500">{note}</p>}
+      {children}
     </div>
   );
 }
 
-async function TabContent({ userId, tab, page }: { userId: string; tab: TabKey; page: string }) {
+async function TabContent({ userId, tab, page, canReports }: { userId: string; tab: TabKey; page: string; canReports: boolean }) {
   const base = `/users/${userId}`;
   const params: Record<string, string> = tab === 'ledger' ? {} : { tab };
   const q = { page, limit: 20 };
@@ -179,7 +184,14 @@ async function TabContent({ userId, tab, page }: { userId: string; tab: TabKey; 
                 {data.items.map((l) => (
                   <tr key={l.id}>
                     <td className="whitespace-nowrap text-gray-600">{fmtDateTime(l.createdAt)}</td>
-                    <td>{l.title}</td>
+                    <td>
+                      {l.title}
+                      {l.adjustment && (
+                        <span className="block max-w-sm text-xs text-gray-500">
+                          “{l.adjustment.reason}”{l.adjustment.admin && ` · by ${l.adjustment.admin.name}`}
+                        </span>
+                      )}
+                    </td>
                     <td className="text-gray-600">{titleCase(l.type)}</td>
                     <td className={`num font-medium ${l.direction === 'credit' ? 'text-green-700' : 'text-gray-900'}`}>
                       {l.direction === 'credit' ? '+' : '−'}
@@ -319,10 +331,19 @@ async function TabContent({ userId, tab, page }: { userId: string; tab: TabKey; 
             </thead>
             <tbody>
               {data.items.map((r) => {
-                const other = tab === 'filed' ? r.target : r.reporter;
+                const other = tab === 'filed' ? (r.subject ?? r.target) : r.reporter;
                 return (
                   <tr key={r.id}>
-                    <td className="whitespace-nowrap text-gray-600">{fmtDateTime(r.createdAt)}</td>
+                    <td className="whitespace-nowrap">
+                      {canReports ? (
+                        <Link href={`/reports/${r.id}`} className="font-medium text-brand-700 hover:underline">
+                          {fmtDateTime(r.createdAt)}
+                        </Link>
+                      ) : (
+                        <span className="text-gray-600">{fmtDateTime(r.createdAt)}</span>
+                      )}
+                      <span className="block font-mono text-xs text-gray-500">{r.id}</span>
+                    </td>
                     <td>
                       {other ? (
                         <Link href={`/users/${other.id}`} className="font-medium text-brand-700 hover:underline">
@@ -338,7 +359,7 @@ async function TabContent({ userId, tab, page }: { userId: string; tab: TabKey; 
                       {titleCase(r.contextType)} <span className="font-mono text-xs text-gray-500">{r.contextId}</span>
                     </td>
                     <td>
-                      <Badge tone={r.status === 'open' ? 'warning' : 'neutral'}>{titleCase(r.status)}</Badge>
+                      <ReportBadge status={r.status} outcome={r.outcome} />
                     </td>
                   </tr>
                 );

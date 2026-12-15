@@ -14,7 +14,12 @@ export type Permission =
   | 'payments.view'
   | 'settings.view'
   | 'settings.edit'
-  | 'admins.manage';
+  | 'admins.manage'
+  | 'reports.view'
+  | 'reports.review'
+  | 'live.view'
+  | 'live.end'
+  | 'coins.adjust';
 
 export interface Admin {
   id: string;
@@ -117,6 +122,8 @@ export interface LedgerItem {
   status: 'pending' | 'success' | 'failed';
   refType: string;
   refId: string;
+  // Coins added or removed by an admin: why and who (wallet ledger only).
+  adjustment: { reason: string; admin: { id: string; name: string } | null } | null;
   createdAt: string;
 }
 
@@ -155,17 +162,105 @@ export interface OrderItem {
   paidAt: string | null;
 }
 
+export type ReportOutcome = 'dismissed' | 'warned' | 'suspended' | 'blocked';
+
 export interface ReportItem {
   id: string;
   reporter: UserRef;
   targetType: 'user' | 'call' | 'room';
   targetId: string;
   target: UserRef | null;
+  // Who it is about: the user, the other side of the call, or the room host.
+  subject: UserRef | null;
   contextType: 'chat' | 'call' | 'room';
   contextId: string;
   reason: string;
   details: string;
-  status: 'open' | 'reviewed' | 'closed';
+  status: 'open' | 'closed';
+  outcome: ReportOutcome | null;
+  adminNote: string | null;
+  reviewedBy: AdminRef | null;
+  reviewedAt: string | null;
+  createdAt: string;
+}
+
+export interface ReportQueueItem extends ReportItem {
+  subjectStatus: UserStatus | null;
+  subjectOpenReports: number;
+}
+
+export interface ChatEvidenceMessage {
+  id: string;
+  senderId: string;
+  type: 'text' | 'voice';
+  text: string | null;
+  voiceUrl: string | null;
+  durationSeconds: number | null;
+  createdAt: string;
+}
+
+export interface CallSummary {
+  id: string;
+  type: 'voice' | 'video';
+  source: 'direct' | 'match';
+  status: CallItem['status'];
+  endReason: string | null;
+  caller: UserRef;
+  callee: UserRef;
+  ratePerMinute: number;
+  minutesCharged: number;
+  coinsCharged: number;
+  hostEarned: number;
+  durationSeconds: number;
+  createdAt: string;
+  startedAt: string | null;
+  endedAt: string | null;
+}
+
+export interface RoomSummary {
+  id: string;
+  name: string;
+  status: 'live' | 'ended';
+  isPaid: boolean;
+  host: UserRef;
+  listenerCount: number;
+  durationSeconds: number;
+  createdAt: string;
+  endedAt: string | null;
+}
+
+export interface ReportView {
+  report: ReportItem;
+  reporter: AdminUser;
+  subject: AdminUser | null;
+  subjectStats: { reportsTotal: number; reportsOpen: number } | null;
+  lastStatusChange: StatusChange | null;
+  context: {
+    type: 'chat' | 'call' | 'room';
+    id: string;
+    messages: ChatEvidenceMessage[] | null;
+    hasOlder: boolean;
+    call: CallSummary | null;
+    room: RoomSummary | null;
+    note: string | null;
+  };
+  otherReports: ReportItem[];
+}
+
+export interface LiveNow {
+  calls: CallSummary[];
+  rooms: (RoomSummary & { giftCoins: number })[];
+  matchSearching: number;
+  at: string;
+}
+
+export interface CoinAdjustment {
+  id: number;
+  direction: 'credit' | 'debit';
+  kind: 'refund' | 'correction';
+  coins: number;
+  balanceAfter: number;
+  reason: string;
   createdAt: string;
 }
 
@@ -321,7 +416,7 @@ export interface AuditEntry {
   id: string;
   action: string;
   admin: AdminRef | null;
-  targetType: 'user' | 'admin' | 'verification' | 'payout' | 'package' | 'gift' | null;
+  targetType: 'user' | 'admin' | 'verification' | 'payout' | 'package' | 'gift' | 'report' | 'call' | 'room' | null;
   targetId: string | null;
   details: Record<string, unknown> | null;
   ip: string;

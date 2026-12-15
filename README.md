@@ -12,8 +12,13 @@ scripts cannot read.
 | Screen | Who sees it |
 | --- | --- |
 | **Dashboard**: what needs attention, live counts, totals, and 7/30/90-day charts (revenue, coins spent, new users, call minutes; each has a table view) | everyone |
+| **Live now**: calls ringing or in progress and live voice rooms, refreshed every 15 seconds | everyone |
+| End a call or a room, with a reason | Super Admin, Moderator |
 | **Users**: search by name, phone or `usr_` id; detail page with coin ledger, calls, payments, reports and host earnings | everyone |
 | Suspend / block / reactivate a user, with a reason | Super Admin, Moderator |
+| Add or remove a user's coins (refund or correction), with a reason shown in their ledger | Super Admin, Finance |
+| **Reports**: queue of open reports (oldest first), closed and all; detail page with what was said, the call or room, and the person's other reports | everyone |
+| Read the reported chat; dismiss, warn (the user sees your message in the app), suspend or block | Super Admin, Moderator |
 | **Hosts & KYC**: queue of applications (oldest first), detail page, approve / reject with a reason | everyone views; Super Admin and Moderator decide |
 | ID and age-proof documents | Super Admin, Moderator |
 | **Payouts**: hosts' requests for their earnings (oldest first); record a payout as paid with the UTR and the rupees sent, or reject it (the coins go back to the host) | Super Admin, Finance and Support view; Super Admin and Finance settle |

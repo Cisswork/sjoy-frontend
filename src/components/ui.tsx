@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ChevronLeft, Inbox } from 'lucide-react';
-import type { Availability, HostVerification, OrderItem, PayoutStatus, UserStatus } from '@/lib/types';
+import type { Availability, HostVerification, OrderItem, PayoutStatus, ReportOutcome, UserStatus } from '@/lib/types';
 
 export function PageHeader({
   title,
@@ -125,6 +125,16 @@ export const OrderStatusBadge = ({ status }: { status: OrderItem['status'] }) =>
 export const VisibilityBadge = ({ active }: { active: boolean }) => (
   <Badge tone={active ? 'good' : 'neutral'}>{active ? 'Shown in app' : 'Hidden'}</Badge>
 );
+
+// Open, or what the admin decided.
+const OUTCOME: Record<ReportOutcome, [Tone, string]> = {
+  dismissed: ['neutral', 'Dismissed'],
+  warned: ['info', 'Warned'],
+  suspended: ['serious', 'Suspended'],
+  blocked: ['critical', 'Blocked'],
+};
+export const ReportBadge = ({ status, outcome }: { status: 'open' | 'closed'; outcome: ReportOutcome | null }) =>
+  status === 'open' || !outcome ? <Badge tone="warning">Open</Badge> : <Badge tone={OUTCOME[outcome][0]}>{OUTCOME[outcome][1]}</Badge>;
 
 const AVAILABILITY: Record<Availability, [Tone, string]> = {
   online: ['good', 'Online'],

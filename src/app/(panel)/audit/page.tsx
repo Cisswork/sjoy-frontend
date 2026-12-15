@@ -29,7 +29,14 @@ const ACTIONS: Record<string, string> = {
   'package.update': 'Changed coin package',
   'gift.create': 'Added gift',
   'gift.update': 'Changed gift',
+  'report.review': 'Closed report',
+  'report.chat_view': 'Read reported chat',
+  'call.end': 'Ended call',
+  'room.end': 'Ended voice room',
+  'coins.adjust': 'Added / removed coins',
 };
+
+const OUTCOMES: Record<string, string> = { dismissed: 'Dismissed', warned: 'Warned', suspended: 'Suspended', blocked: 'Blocked' };
 
 type D = Record<string, unknown> & { before?: Record<string, unknown>; after?: Record<string, unknown> };
 
@@ -105,6 +112,44 @@ function summary(e: AuditEntry) {
       return `${String(d.document ?? '')} of ${String(d.user ?? '')}`;
     case 'admin.create':
       return `${String(d.email ?? '')} as ${String(d.role ?? '')}${viaServer}`;
+    case 'report.review':
+      return (
+        <>
+          <strong className="font-medium text-gray-900">{OUTCOMES[String(d.outcome)] ?? show(d.outcome)}</strong>
+          {typeof d.subject === 'string' && <> · {d.subject}</>}
+          {d.statusChanged === true && ' · account status changed'}
+          {typeof d.closedWith === 'string' && <> · closed with {d.closedWith}</>}
+          {typeof d.message === 'string' && <span className="block text-gray-600">Warning: “{d.message}”</span>}
+          {typeof d.note === 'string' && <span className="block text-gray-600">“{d.note}”</span>}
+        </>
+      );
+    case 'report.chat_view':
+      return `${show(d.messages)} messages of ${show(d.conversation)}`;
+    case 'call.end':
+      return (
+        <>
+          {show(d.caller)} → {show(d.callee)}, was {show(d.was)}, {show(d.coinsCharged)} coins charged
+          {reason && <span className="block text-gray-600">“{reason}”</span>}
+        </>
+      );
+    case 'room.end':
+      return (
+        <>
+          “{show(d.name)}” by {show(d.host)}, {show(d.listeners)} listening
+          {reason && <span className="block text-gray-600">“{reason}”</span>}
+        </>
+      );
+    case 'coins.adjust':
+      return (
+        <>
+          <strong className="font-medium text-gray-900">
+            {d.direction === 'credit' ? '+' : '−'}
+            {show(d.coins)} coins
+          </strong>{' '}
+          ({d.kind === 'refund' ? 'refund' : 'correction'}), balance {show(d.before?.coinBalance)} → {show(d.after?.coinBalance)}
+          {reason && <span className="block text-gray-600">“{reason}”</span>}
+        </>
+      );
     default:
       return e.details ? JSON.stringify(e.details) : '—';
   }
@@ -123,7 +168,9 @@ function Target({ e }: { e: AuditEntry }) {
           ? '/settings?tab=packages'
           : e.targetType === 'gift'
             ? '/settings?tab=gifts'
-            : null;
+            : e.targetType === 'report'
+              ? `/reports/${e.targetId}`
+              : null;
   if (href) {
     return (
       <Link href={href} className="font-mono text-xs text-brand-700 hover:underline">
@@ -172,7 +219,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <label htmlFor="target" className="label">
             Changed item
           </label>
-          <input id="target" name="target" defaultValue={target} placeholder="usr_12, pay_4, adm_2…" className="input" />
+          <input id="target" name="target" defaultValue={target} placeholder="usr_12, rpt_3, call_7…" className="input" />
         </div>
         <div>
           <label htmlFor="admin" className="label">

@@ -103,7 +103,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             label="Open reports"
             value={fmtNumber(d.pending.reports)}
             icon={Flag}
-            note="Users reported by others"
+            note={d.pending.reports ? 'Open the report queue' : 'None waiting'}
+            href={can(me, 'reports.view') ? '/reports' : undefined}
             attention={d.pending.reports > 0}
           />
         </div>
@@ -113,8 +114,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
           <StatTile label="Hosts online" value={fmtNumber(d.live.hostsOnline)} icon={Radio} note="Free to take a call" />
           <StatTile label="Hosts busy" value={fmtNumber(d.live.hostsBusy)} icon={PhoneCall} note="In a call or room" />
-          <StatTile label="Calls in progress" value={fmtNumber(d.live.activeCalls)} icon={Video} note={`${fmtNumber(d.live.ringingCalls)} ringing`} />
-          <StatTile label="Live rooms" value={fmtNumber(d.live.liveRooms)} icon={Mic} note={`${fmtNumber(d.live.roomListeners)} listening`} />
+          <StatTile
+            label="Calls in progress"
+            value={fmtNumber(d.live.activeCalls)}
+            icon={Video}
+            note={`${fmtNumber(d.live.ringingCalls)} ringing`}
+            href={can(me, 'live.view') ? '/live' : undefined}
+          />
+          <StatTile
+            label="Live rooms"
+            value={fmtNumber(d.live.liveRooms)}
+            icon={Mic}
+            note={`${fmtNumber(d.live.roomListeners)} listening`}
+            href={can(me, 'live.view') ? '/live' : undefined}
+          />
           <StatTile label="Searching a match" value={fmtNumber(d.live.matchSearching)} icon={Shuffle} note="Random video match" />
         </div>
       </Section>
