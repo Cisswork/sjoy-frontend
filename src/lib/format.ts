@@ -47,6 +47,7 @@ export function relativeTime(iso: string, now = Date.now()) {
 }
 
 export const titleCase = (s: string) => s.replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+export const fmtGender = (g: string | null | undefined) => (g ? titleCase(g) : 'Not given');
 
 // Reads one value from Next's searchParams.
 export function param(sp: Record<string, string | string[] | undefined>, key: string): string {

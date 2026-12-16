@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ExternalLink, FileText } from 'lucide-react';
 import { get, getMe } from '@/lib/api';
 import { can } from '@/lib/permissions';
-import { fmtDateTime, fmtNumber, fmtPhone, param, relativeTime } from '@/lib/format';
+import { fmtDateTime, fmtGender, fmtNumber, fmtPhone, param, relativeTime } from '@/lib/format';
 import type { Application, HostDetail } from '@/lib/types';
 import { ApplicationBadge, AvailabilityBadge, Avatar, Card, Details, Notice, PageHeader, UserStatusBadge } from '@/components/ui';
 import { Forbidden } from '@/components/Forbidden';
@@ -151,6 +151,7 @@ function ApplicationFacts({ a }: { a: Application }) {
       items={[
         ['Name on ID', a.fullName],
         ['Age', String(a.age)],
+        ['Gender', fmtGender(a.gender)],
         ['Applied', fmtDateTime(a.submittedAt)],
         ['Reviewed', fmtDateTime(a.reviewedAt)],
         ...(a.rejectReason ? ([['Reject reason', a.rejectReason]] as [string, string][]) : []),

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { get, getMe } from '@/lib/api';
 import { can } from '@/lib/permissions';
-import { fmtDateTime, fmtDuration, fmtInr, fmtNumber, fmtPhone, param, titleCase } from '@/lib/format';
+import { fmtDateTime, fmtDuration, fmtGender, fmtInr, fmtNumber, fmtPhone, param, titleCase } from '@/lib/format';
 import type { CallItem, LedgerItem, OrderItem, Page, ReportItem, UserView } from '@/lib/types';
 import {
   AvailabilityBadge,
@@ -89,9 +89,10 @@ export default async function UserPage({ params, searchParams }: Props) {
             items={[
               ['Phone', <span key="p" className="tabular-nums">{fmtPhone(u)}</span>],
               ['Country', u.countryIso],
+              ['Gender', fmtGender(u.gender)],
               ['Joined', fmtDateTime(u.createdAt)],
               ['Last change', fmtDateTime(u.updatedAt)],
-              ['Age confirmed (18+)', u.ageConfirmed ? 'Yes' : 'No'],
+              ['Age confirmed (18+)', u.ageConfirmed ? (u.ageConfirmedAt ? `Yes, ${fmtDateTime(u.ageConfirmedAt)}` : 'Yes') : 'No'],
               ['Bio', u.bio || '—'],
             ]}
           />

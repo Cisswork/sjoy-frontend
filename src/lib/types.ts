@@ -74,9 +74,13 @@ export interface AdminUser {
   createdAt: string;
 }
 
+export type Gender = 'female' | 'male' | 'other';
+
 export interface AdminUserDetail extends AdminUser {
   bio: string;
+  gender: Gender | null;
   ageConfirmed: boolean;
+  ageConfirmedAt: string | null;
   hostOnlinePref: boolean;
   updatedAt: string;
 }
@@ -281,6 +285,7 @@ export interface KycDocument {
 }
 
 export interface Application extends ApplicationSummary {
+  gender: Gender | null;
   documents: KycDocument[] | null;
 }
 
