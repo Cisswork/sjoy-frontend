@@ -34,8 +34,9 @@ export function fmtDuration(seconds: number) {
   return [h && `${h}h`, m && `${m}m`, s && !h && `${s}s`].filter(Boolean).join(' ');
 }
 
-export function fmtPhone(u: { dialCode: string; phone: string }) {
-  return `+${u.dialCode} ${u.phone}`;
+// phone is null for a deleted account whose number was removed after 180 days.
+export function fmtPhone(u: { dialCode: string; phone: string | null }) {
+  return u.phone === null ? 'Number removed' : `+${u.dialCode} ${u.phone}`;
 }
 
 export function relativeTime(iso: string, now = Date.now()) {

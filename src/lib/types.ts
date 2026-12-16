@@ -67,7 +67,8 @@ export interface AdminUser {
   avatarUrl: string;
   countryIso: string;
   dialCode: string;
-  phone: string;
+  // null for a deleted account once its number was removed (180 days after the deletion).
+  phone: string | null;
   status: UserStatus;
   // When the owner deleted the account; phone is then the number it had.
   deletedAt: string | null;
@@ -385,7 +386,7 @@ export interface PayoutView {
 }
 
 export interface PaymentItem extends OrderItem {
-  user: { id: string; displayName: string; avatarUrl: string; dialCode: string; phone: string };
+  user: { id: string; displayName: string; avatarUrl: string; dialCode: string; phone: string | null };
 }
 
 export interface Settings {

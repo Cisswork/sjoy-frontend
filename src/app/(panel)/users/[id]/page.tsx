@@ -91,7 +91,7 @@ export default async function UserPage({ params, searchParams }: Props) {
         <div className="mb-5">
           <Notice>
             The owner deleted this account in the app on {fmtDateTime(u.deletedAt)}. Their profile was cleared and they were logged out; coin, payment,
-            call and report records stay. A deleted account cannot be changed. The phone shown is the number it had.
+            call and report records stay. A deleted account cannot be changed. The phone shown is the number it had; it is removed 180 days after the deletion.
           </Notice>
         </div>
       )}
