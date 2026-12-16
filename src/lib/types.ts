@@ -19,7 +19,9 @@ export type Permission =
   | 'reports.review'
   | 'live.view'
   | 'live.end'
-  | 'coins.adjust';
+  | 'coins.adjust'
+  | 'vip.manage'
+  | 'rooms.entry';
 
 export interface Admin {
   id: string;
@@ -53,7 +55,9 @@ export interface Page<T> {
   pages: number;
 }
 
-export type UserStatus = 'active' | 'suspended' | 'blocked';
+// Statuses an admin can set. 'deleted' is set only by the owner (Delete account in the app).
+export type SettableStatus = 'active' | 'suspended' | 'blocked';
+export type UserStatus = SettableStatus | 'deleted';
 export type HostVerification = 'none' | 'pending' | 'approved' | 'rejected';
 export type Availability = 'online' | 'offline' | 'busy';
 
@@ -65,6 +69,8 @@ export interface AdminUser {
   dialCode: string;
   phone: string;
   status: UserStatus;
+  // When the owner deleted the account; phone is then the number it had.
+  deletedAt: string | null;
   isVip: boolean;
   vipExpiresAt: string | null;
   hostVerification: HostVerification;
@@ -255,6 +261,8 @@ export interface LiveNow {
   calls: CallSummary[];
   rooms: (RoomSummary & { giftCoins: number })[];
   matchSearching: number;
+  // null: no fee set, so a room cannot be made paid.
+  roomEntryFeeCoins: number | null;
   at: string;
 }
 
@@ -389,6 +397,13 @@ export interface Settings {
   vipValidityDays: number;
   vipBenefits: string[];
   roomEntryFeeCoins: number | null;
+  // null: no limit. The last roomVipSeats seats are only for VIP members.
+  roomListenerLimit: number | null;
+  roomVipSeats: number;
+  termsUrl: string | null;
+  privacyUrl: string | null;
+  guidelinesUrl: string | null;
+  supportEmail: string | null;
 }
 
 export interface CoinPackage {

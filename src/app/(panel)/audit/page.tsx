@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: 'Audit log' };
 
 const ACTIONS: Record<string, string> = {
   'user.status': 'Changed account status',
+  'user.vip': 'Turned VIP on / off',
   'host.approve': 'Approved host',
   'host.reject': 'Rejected host',
   'kyc.document_view': 'Viewed ID document',
@@ -33,6 +34,7 @@ const ACTIONS: Record<string, string> = {
   'report.chat_view': 'Read reported chat',
   'call.end': 'Ended call',
   'room.end': 'Ended voice room',
+  'room.entry': 'Made room free / paid',
   'coins.adjust': 'Added / removed coins',
 };
 
@@ -139,6 +141,22 @@ function summary(e: AuditEntry) {
           {reason && <span className="block text-gray-600">“{reason}”</span>}
         </>
       );
+    case 'user.vip':
+      return (
+        <>
+          <strong className="font-medium text-gray-900">{d.action === 'activate' ? `+${show(d.days)} days` : 'Ended'}</strong>, VIP until{' '}
+          {typeof d.before?.vipExpiresAt === 'string' ? fmtDateTime(d.before.vipExpiresAt) : 'none'} →{' '}
+          {typeof d.after?.vipExpiresAt === 'string' ? fmtDateTime(d.after.vipExpiresAt) : 'none'}
+          {reason && <span className="block text-gray-600">“{reason}”</span>}
+        </>
+      );
+    case 'room.entry':
+      return (
+        <>
+          “{show(d.name)}” by {show(d.host)} →{' '}
+          <strong className="font-medium text-gray-900">{d.isPaid ? `Paid (${show(d.entryFee)} coins)` : 'Free'}</strong>
+        </>
+      );
     case 'coins.adjust':
       return (
         <>
@@ -241,7 +259,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         {data.items.length === 0 ? (
           <EmptyState title="Nothing logged" hint={filtered ? 'Try other filters.' : undefined} />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="tbl">
               <thead>
                 <tr>

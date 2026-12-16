@@ -118,7 +118,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
             hint={view === 'pending' && !filtered ? 'When a host asks for their earnings in the app, it shows up here.' : undefined}
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="tbl">
               <thead>
                 <tr>

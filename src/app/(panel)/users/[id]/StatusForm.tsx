@@ -2,10 +2,10 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import { Modal, SubmitButton } from '@/components/forms';
-import type { ActionState, UserStatus } from '@/lib/types';
+import type { ActionState, SettableStatus, UserStatus } from '@/lib/types';
 import { changeUserStatus } from '../actions';
 
-const ACTIONS: Record<UserStatus, { label: string; button: string; className: string; explain: string }> = {
+const ACTIONS: Record<SettableStatus, { label: string; button: string; className: string; explain: string }> = {
   active: {
     label: 'Reactivate',
     button: 'Reactivate account',
@@ -28,7 +28,7 @@ const ACTIONS: Record<UserStatus, { label: string; button: string; className: st
 };
 
 export function StatusForm({ userId, current, name }: { userId: string; current: UserStatus; name: string }) {
-  const [target, setTarget] = useState<UserStatus | null>(null);
+  const [target, setTarget] = useState<SettableStatus | null>(null);
   const [state, action] = useActionState<ActionState, FormData>(changeUserStatus.bind(null, userId), {});
 
   // Close the dialog once the change went through.
@@ -36,7 +36,7 @@ export function StatusForm({ userId, current, name }: { userId: string; current:
     if (state.ok) setTarget(null);
   }, [state]);
 
-  const options = (Object.keys(ACTIONS) as UserStatus[]).filter((s) => s !== current);
+  const options = (Object.keys(ACTIONS) as SettableStatus[]).filter((s) => s !== current);
   const a = target ? ACTIONS[target] : null;
 
   return (

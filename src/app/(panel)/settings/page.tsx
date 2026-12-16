@@ -5,7 +5,7 @@ import { fmtDateTime, fmtInr, fmtNumber, param } from '@/lib/format';
 import type { CoinPackage, Gift, Settings } from '@/lib/types';
 import { Badge, Card, EmptyState, LinkTabs, Notice, PageHeader, VisibilityBadge } from '@/components/ui';
 import { Forbidden } from '@/components/Forbidden';
-import { CallsForm, CatalogEditor, RoomsForm, VipForm } from './SettingsForms';
+import { CallsForm, CatalogEditor, LinksForm, RoomsForm, VipForm } from './SettingsForms';
 
 export const metadata: Metadata = { title: 'Prices & settings' };
 
@@ -56,6 +56,9 @@ async function Prices({ readOnly }: { readOnly: boolean }) {
       <Card title="Voice rooms">
         <RoomsForm settings={settings} readOnly={readOnly} />
       </Card>
+      <Card title="App links and support">
+        <LinksForm settings={settings} readOnly={readOnly} />
+      </Card>
     </div>
   );
 }
@@ -67,7 +70,7 @@ async function Packages({ readOnly }: { readOnly: boolean }) {
       {items.length === 0 ? (
         <EmptyState title="No coin packages" hint="Add one so users can buy coins." />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="tbl">
             <thead>
               <tr>
@@ -124,7 +127,7 @@ async function Gifts({ readOnly }: { readOnly: boolean }) {
       {items.length === 0 ? (
         <EmptyState title="No gifts" hint="Add one so listeners can send gifts to hosts." />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="tbl">
             <thead>
               <tr>

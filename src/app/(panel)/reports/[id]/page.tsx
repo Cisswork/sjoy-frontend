@@ -110,7 +110,7 @@ export default async function ReportPage({
             {v.otherReports.length === 0 ? (
               <p className="px-6 py-5 text-sm text-gray-500">{subject ? 'None. This is the first report about them.' : 'Not known.'}</p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="tbl">
                   <thead>
                     <tr>

@@ -18,3 +18,12 @@ export async function endLive(kind: 'call' | 'room', id: string, _prev: ActionSt
   revalidatePath('/');
   redirect(`/live?ended=${id}`);
 }
+
+// Makes a live room free or paid at the one standard fee. Only people who join later pay.
+export async function setRoomEntry(id: string, isPaid: boolean, _prev: ActionState, _form: FormData): Promise<ActionState> {
+  if (!IDS.room.test(id) || typeof isPaid !== 'boolean') return { error: 'Unknown room.' };
+  const r = await send('POST', `/rooms/${id}/entry`, { isPaid });
+  if (!r.ok) return { error: r.message };
+  revalidatePath('/live');
+  redirect(`/live?entry=${id}&paid=${isPaid ? 1 : 0}`);
+}

@@ -12,6 +12,7 @@ import {
   Details,
   EmptyState,
   LinkTabs,
+  Notice,
   PageHeader,
   Pagination,
   ReportBadge,
@@ -21,6 +22,7 @@ import {
 import { Forbidden } from '@/components/Forbidden';
 import { StatusForm } from './StatusForm';
 import { CoinsForm } from './CoinsForm';
+import { VipForm } from './VipForm';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -54,6 +56,8 @@ export default async function UserPage({ params, searchParams }: Props) {
   const tabParam = param(sp, 'tab') as TabKey;
   const tab: TabKey = tabs.some((t) => t.key === tabParam) ? tabParam : 'ledger';
   const page = param(sp, 'page');
+  const deleted = u.status === 'deleted';
+  const vipEnded = !u.isVip && u.vipExpiresAt;
 
   return (
     <>
@@ -82,6 +86,15 @@ export default async function UserPage({ params, searchParams }: Props) {
           ) : undefined
         }
       />
+
+      {deleted && (
+        <div className="mb-5">
+          <Notice>
+            The owner deleted this account in the app on {fmtDateTime(u.deletedAt)}. Their profile was cleared and they were logged out; coin, payment,
+            call and report records stay. A deleted account cannot be changed. The phone shown is the number it had.
+          </Notice>
+        </div>
+      )}
 
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Profile" className="lg:col-span-2">
@@ -115,7 +128,7 @@ export default async function UserPage({ params, searchParams }: Props) {
             ) : (
               <p className="text-gray-500">Never changed by an admin.</p>
             )}
-            {can(me, 'users.status') ? (
+            {deleted ? null : can(me, 'users.status') ? (
               <StatusForm userId={u.id} current={u.status} name={u.displayName} />
             ) : (
               <p className="text-xs text-gray-500">Your role cannot change account status.</p>
@@ -126,7 +139,14 @@ export default async function UserPage({ params, searchParams }: Props) {
 
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat label="Coin balance" value={fmtNumber(u.coinBalance)}>
-          {can(me, 'coins.adjust') && <CoinsForm userId={u.id} name={u.displayName} balance={u.coinBalance} />}
+          {can(me, 'coins.adjust') && !deleted && <CoinsForm userId={u.id} name={u.displayName} balance={u.coinBalance} />}
+        </Stat>
+        <Stat
+          label="VIP"
+          value={u.isVip ? 'Active' : vipEnded ? 'Expired' : 'Never'}
+          note={u.isVip ? `until ${fmtDateTime(u.vipExpiresAt)}` : vipEnded ? `ended ${fmtDateTime(u.vipExpiresAt)}` : undefined}
+        >
+          {can(me, 'vip.manage') && !deleted && <VipForm userId={u.id} name={u.displayName} isVip={u.isVip} />}
         </Stat>
         <Stat label="Paid in total" value={fmtInr(stats.amountPaidInr)} note={`${fmtNumber(stats.coinsPurchased)} coins bought`} />
         <Stat label="Coins spent" value={fmtNumber(stats.coinsSpent)} />
@@ -169,7 +189,7 @@ async function TabContent({ userId, tab, page, canReports }: { userId: string; t
         {data.items.length === 0 ? (
           <EmptyState title="No entries yet" />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="tbl">
               <thead>
                 <tr>
@@ -222,7 +242,7 @@ async function TabContent({ userId, tab, page, canReports }: { userId: string; t
         {data.items.length === 0 ? (
           <EmptyState title="No calls yet" />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="tbl">
               <thead>
                 <tr>
@@ -273,7 +293,7 @@ async function TabContent({ userId, tab, page, canReports }: { userId: string; t
         {data.items.length === 0 ? (
           <EmptyState title="No payments yet" />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="tbl">
               <thead>
                 <tr>
@@ -318,7 +338,7 @@ async function TabContent({ userId, tab, page, canReports }: { userId: string; t
       {data.items.length === 0 ? (
         <EmptyState title="No reports" />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="tbl">
             <thead>
               <tr>

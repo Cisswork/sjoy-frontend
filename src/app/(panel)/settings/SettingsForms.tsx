@@ -166,11 +166,25 @@ export function VipForm({ settings, readOnly }: { settings: Settings; readOnly: 
   );
 }
 
+// What the seat settings mean, in words, for the numbers typed so far.
+function seatsText(limitRaw: string, vipRaw: string) {
+  if (limitRaw.trim() === '') return 'No listener limit: anyone can join any room.';
+  const limit = asInt(limitRaw);
+  const vip = vipRaw.trim() === '' ? 0 : asInt(vipRaw);
+  if (!Number.isInteger(limit) || !Number.isInteger(vip)) return null;
+  if (vip >= limit) return 'VIP-only seats must be fewer than the listener limit.';
+  if (vip === 0) return `Up to ${fmtNumber(limit)} listeners per room. VIP members get no extra seats.`;
+  return `Up to ${fmtNumber(limit)} listeners per room. Everyone can join while fewer than ${fmtNumber(limit - vip)} are inside; the last ${fmtNumber(vip)} ${vip === 1 ? 'seat is' : 'seats are'} only for VIP members (VIP priority access).`;
+}
+
 export function RoomsForm({ settings, readOnly }: { settings: Settings; readOnly: boolean }) {
   const [fee, setFee] = useState(settings.roomEntryFeeCoins === null ? '' : String(settings.roomEntryFeeCoins));
+  const [limit, setLimit] = useState(settings.roomListenerLimit === null ? '' : String(settings.roomListenerLimit));
+  const [vipSeats, setVipSeats] = useState(String(settings.roomVipSeats ?? 0));
+  const text = seatsText(limit, vipSeats);
   return (
     <SectionForm section="rooms" readOnly={readOnly}>
-      <div className="max-w-xs">
+      <div className="grid gap-4 sm:grid-cols-3">
         <NumberField
           id="roomEntryFeeCoins"
           label="Paid room entry fee"
@@ -180,9 +194,97 @@ export function RoomsForm({ settings, readOnly }: { settings: Settings; readOnly
           max={100000}
           required={false}
           disabled={readOnly}
-          hint="Leave empty to make paid rooms free to enter."
+          hint="Empty: paid rooms are free to enter. Make a room paid on the Live now page."
+        />
+        <NumberField
+          id="roomListenerLimit"
+          label="Listener limit per room"
+          suffix="listeners"
+          value={limit}
+          onChange={setLimit}
+          min={2}
+          max={10000}
+          required={false}
+          disabled={readOnly}
+          hint="Empty: no limit."
+        />
+        <NumberField
+          id="roomVipSeats"
+          label="VIP-only seats"
+          suffix="seats"
+          value={vipSeats}
+          onChange={setVipSeats}
+          min={0}
+          max={10000}
+          required={false}
+          disabled={readOnly || limit.trim() === ''}
+          hint="Used only with a limit."
         />
       </div>
+      {text && (
+        <p className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-700 ring-1 ring-gray-200 ring-inset" aria-live="polite">
+          {text} People already inside a room are never taken out.
+        </p>
+      )}
+      {/* A disabled field is not sent; keep the saved value. */}
+      {limit.trim() === '' && <input type="hidden" name="roomVipSeats" value={vipSeats} />}
+    </SectionForm>
+  );
+}
+
+function LinkField({
+  id,
+  label,
+  type,
+  value,
+  onChange,
+  disabled,
+  placeholder,
+}: {
+  id: string;
+  label: string;
+  type: 'url' | 'email';
+  value: string;
+  onChange: (v: string) => void;
+  disabled: boolean;
+  placeholder: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="label">
+        {label}
+      </label>
+      <input
+        id={id}
+        name={id}
+        type={type}
+        maxLength={type === 'url' ? 500 : 120}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        placeholder={placeholder}
+        className="input"
+      />
+    </div>
+  );
+}
+
+export function LinksForm({ settings, readOnly }: { settings: Settings; readOnly: boolean }) {
+  const [terms, setTerms] = useState(settings.termsUrl ?? '');
+  const [privacy, setPrivacy] = useState(settings.privacyUrl ?? '');
+  const [guidelines, setGuidelines] = useState(settings.guidelinesUrl ?? '');
+  const [email, setEmail] = useState(settings.supportEmail ?? '');
+  return (
+    <SectionForm section="links" readOnly={readOnly}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <LinkField id="termsUrl" label="Terms & Conditions link" type="url" value={terms} onChange={setTerms} disabled={readOnly} placeholder="https://…" />
+        <LinkField id="privacyUrl" label="Privacy Policy link" type="url" value={privacy} onChange={setPrivacy} disabled={readOnly} placeholder="https://…" />
+        <LinkField id="guidelinesUrl" label="Community guidelines link" type="url" value={guidelines} onChange={setGuidelines} disabled={readOnly} placeholder="https://…" />
+        <LinkField id="supportEmail" label="Support email" type="email" value={email} onChange={setEmail} disabled={readOnly} placeholder="support@…" />
+      </div>
+      <p className="text-xs text-gray-500">
+        The app shows these at sign-up and in its settings. Links must start with https://. Leave a field empty to remove it.
+      </p>
     </SectionForm>
   );
 }

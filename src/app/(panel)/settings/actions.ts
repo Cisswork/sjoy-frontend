@@ -14,6 +14,12 @@ const LABELS: Record<string, string> = {
   vipValidityDays: 'VIP days',
   vipBenefits: 'VIP benefits',
   roomEntryFeeCoins: 'Room entry fee',
+  roomListenerLimit: 'Listener limit',
+  roomVipSeats: 'VIP-only seats',
+  termsUrl: 'Terms & Conditions link',
+  privacyUrl: 'Privacy Policy link',
+  guidelinesUrl: 'Community guidelines link',
+  supportEmail: 'Support email',
   priceInr: 'Price',
   priceCoins: 'Price',
   sortOrder: 'Order',
@@ -26,11 +32,15 @@ const friendly = (message: string) => message.replace(/\b[a-zA-Z]+\b/g, (w) => L
 const SECTIONS = {
   calls: ['voiceCoinsPerMinute', 'videoCoinsPerMinute', 'hostSharePercent'],
   vip: ['vipName', 'vipPriceInr', 'vipValidityDays', 'vipBenefits'],
-  rooms: ['roomEntryFeeCoins'],
+  rooms: ['roomEntryFeeCoins', 'roomListenerLimit', 'roomVipSeats'],
+  links: ['termsUrl', 'privacyUrl', 'guidelinesUrl', 'supportEmail'],
 } as const;
 export type SettingsSection = keyof typeof SECTIONS;
 
 const TEXT = new Set(['vipName']);
+// Empty means "not set" (null): no fee, no limit, no link.
+const EMPTY_IS_NULL = new Set(['roomEntryFeeCoins', 'roomListenerLimit']);
+const LINKS = new Set(['termsUrl', 'privacyUrl', 'guidelinesUrl', 'supportEmail']);
 
 // A whole number from the form, or the text as typed so the API explains what is wrong.
 function whole(form: FormData, key: string): number | string {
@@ -51,9 +61,12 @@ export async function saveSettings(section: SettingsSection, _prev: ActionState,
         .split('\n')
         .map((s) => s.trim())
         .filter(Boolean);
-    } else if (k === 'roomEntryFeeCoins') {
-      // Empty: paid rooms are free to enter.
+    } else if (EMPTY_IS_NULL.has(k)) {
       body[k] = raw.trim() === '' ? null : whole(form, k);
+    } else if (k === 'roomVipSeats') {
+      body[k] = raw.trim() === '' ? 0 : whole(form, k);
+    } else if (LINKS.has(k)) {
+      body[k] = raw.trim() === '' ? null : raw.trim();
     } else {
       body[k] = TEXT.has(k) ? raw.trim() : whole(form, k);
     }

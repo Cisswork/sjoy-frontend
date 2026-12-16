@@ -72,7 +72,7 @@ export default async function PayoutPage({
             {history.length === 0 ? (
               <p className="px-6 py-5 text-sm text-gray-500">This is their first payout request.</p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="tbl">
                   <thead>
                     <tr>

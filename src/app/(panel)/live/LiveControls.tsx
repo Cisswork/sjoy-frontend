@@ -2,10 +2,11 @@
 
 import { useActionState, useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { PhoneOff, RefreshCw } from 'lucide-react';
+import { Coins, PhoneOff, RefreshCw } from 'lucide-react';
 import { FormError, Modal, SubmitButton } from '@/components/forms';
 import type { ActionState } from '@/lib/types';
-import { endLive } from './actions';
+import { endLive, setRoomEntry } from './actions';
+import { fmtNumber } from '@/lib/format';
 
 const EVERY_SECONDS = 15;
 const time = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', second: '2-digit' });
@@ -49,7 +50,7 @@ export function EndButton({ kind, id, what }: { kind: 'call' | 'room'; id: strin
   const [state, action] = useActionState<ActionState, FormData>(endLive.bind(null, kind, id), {});
   return (
     <>
-      <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50" onClick={() => setOpen(true)}>
+      <button type="button" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50" onClick={() => setOpen(true)}>
         <PhoneOff className="size-3.5" aria-hidden />
         End<span className="sr-only"> {what}</span>
       </button>
@@ -91,6 +92,45 @@ export function EndButton({ kind, id, what }: { kind: 'call' | 'room'; id: strin
             <SubmitButton className="btn btn-danger" pendingText="Ending…">
               {kind === 'call' ? 'End call' : 'End room'}
             </SubmitButton>
+          </div>
+        </form>
+      </Modal>
+    </>
+  );
+}
+
+// Free <-> paid for one live room. fee is the standard entry fee (null: not set yet).
+export function EntryButton({ id, what, isPaid, fee }: { id: string; what: string; isPaid: boolean; fee: number | null }) {
+  const [open, setOpen] = useState(false);
+  const [state, action] = useActionState<ActionState, FormData>(setRoomEntry.bind(null, id, !isPaid), {});
+  const noFee = !isPaid && !(typeof fee === 'number' && fee > 0);
+  return (
+    <>
+      <button
+        type="button"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50"
+        onClick={() => setOpen(true)}
+      >
+        <Coins className="size-3.5" aria-hidden />
+        {isPaid ? 'Make free' : 'Make paid'}
+        <span className="sr-only"> {what}</span>
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} title={isPaid ? 'Make this room free?' : 'Make this room paid?'}>
+        <form action={action} className="space-y-4">
+          <p className="text-sm text-gray-600">
+            <span className="font-semibold text-gray-900">{what}</span>
+            {isPaid
+              ? ' becomes free to join. Nobody is refunded.'
+              : noFee
+                ? ' cannot be made paid yet: set the room entry fee under Prices & settings first.'
+                : ` will charge ${fmtNumber(fee!)} coins to each new listener. People inside now are not charged.`}
+          </p>
+          {state.error && <FormError>{state.error}</FormError>}
+          <div className="flex justify-end gap-2">
+            <button type="button" className="btn btn-secondary" onClick={() => setOpen(false)}>
+              {noFee ? 'Close' : 'Cancel'}
+            </button>
+            {!noFee && <SubmitButton pendingText="Saving…">{isPaid ? 'Make free' : 'Make paid'}</SubmitButton>}
           </div>
         </form>
       </Modal>

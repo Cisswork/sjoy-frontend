@@ -103,7 +103,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         {data.items.length === 0 ? (
           <EmptyState title={filtered ? 'Nothing found' : 'No orders yet'} hint={filtered ? undefined : 'Orders show up here when users buy coins or VIP in the app.'} />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="tbl">
               <thead>
                 <tr>

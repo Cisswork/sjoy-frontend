@@ -8,7 +8,7 @@ import type { LiveNow, UserRef } from '@/lib/types';
 import { Badge, Card, EmptyState, Notice, PageHeader } from '@/components/ui';
 import { StatTile } from '@/components/charts';
 import { Forbidden } from '@/components/Forbidden';
-import { AutoRefresh, EndButton } from './LiveControls';
+import { AutoRefresh, EndButton, EntryButton } from './LiveControls';
 
 export const metadata: Metadata = { title: 'Live now' };
 
@@ -33,8 +33,11 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
   if (!can(me, 'live.view')) return <Forbidden what="live calls and rooms" />;
   const sp = await searchParams;
   const ended = param(sp, 'ended');
+  const entry = param(sp, 'entry');
+  const madePaid = param(sp, 'paid') === '1';
   const live = await get<LiveNow>('/live');
   const canEnd = can(me, 'live.end');
+  const canEntry = can(me, 'rooms.entry');
   const active = live.calls.filter((c) => c.status === 'active');
   const ringing = live.calls.length - active.length;
   const listening = live.rooms.reduce((n, r) => n + r.listenerCount, 0);
@@ -47,6 +50,13 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
         <div className="mb-5">
           <Notice tone="success">
             {ended.startsWith('call') ? 'Call' : 'Room'} {ended} ended. Everyone in it was told at once.
+          </Notice>
+        </div>
+      )}
+      {/^room_\d+$/.test(entry) && (
+        <div className="mb-5">
+          <Notice tone="success">
+            Room {entry} is now {madePaid ? 'paid: new listeners pay the entry fee' : 'free to join'}. People inside were told.
           </Notice>
         </div>
       )}
@@ -63,7 +73,7 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
           {live.calls.length === 0 ? (
             <EmptyState title="No calls right now" hint="Calls show here while they ring and while people talk." />
           ) : (
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="tbl">
                 <thead>
                   <tr>
@@ -119,7 +129,7 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
           {live.rooms.length === 0 ? (
             <EmptyState title="No live rooms right now" hint="Rooms show here from the moment a host opens one." />
           ) : (
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="tbl">
                 <thead>
                   <tr>
@@ -128,7 +138,7 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
                     <th className="text-right">Listening</th>
                     <th className="text-right">Gifts</th>
                     <th className="text-right">Open for</th>
-                    {canEnd && <th className="w-0"><span className="sr-only">Actions</span></th>}
+                    {(canEnd || canEntry) && <th className="w-0"><span className="sr-only">Actions</span></th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -137,7 +147,7 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
                       <td>
                         <span className="font-medium text-gray-900">{r.name}</span>
                         <span className="block text-xs text-gray-500">
-                          {r.id} · {r.isPaid ? 'Paid entry' : 'Free'}
+                          {r.id} · {r.isPaid ? `Paid entry${live.roomEntryFeeCoins ? ` (${fmtNumber(live.roomEntryFeeCoins)} coins)` : ''}` : 'Free'}
                         </span>
                       </td>
                       <td>
@@ -146,9 +156,12 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
                       <td className="text-right tabular-nums">{fmtNumber(r.listenerCount)}</td>
                       <td className="text-right tabular-nums">{fmtNumber(r.giftCoins)} coins</td>
                       <td className="text-right tabular-nums">{fmtDuration(r.durationSeconds)}</td>
-                      {canEnd && (
+                      {(canEnd || canEntry) && (
                         <td className="text-right">
-                          <EndButton kind="room" id={r.id} what={`“${r.name}” by ${nameOf(r.host)}`} />
+                          <span className="flex justify-end gap-2">
+                            {canEntry && <EntryButton id={r.id} what={`“${r.name}” by ${nameOf(r.host)}`} isPaid={r.isPaid} fee={live.roomEntryFeeCoins} />}
+                            {canEnd && <EndButton kind="room" id={r.id} what={`“${r.name}” by ${nameOf(r.host)}`} />}
+                          </span>
                         </td>
                       )}
                     </tr>

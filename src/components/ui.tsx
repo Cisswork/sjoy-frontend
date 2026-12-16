@@ -85,6 +85,7 @@ const USER_STATUS: Record<UserStatus, [Tone, string]> = {
   active: ['good', 'Active'],
   suspended: ['warning', 'Suspended'],
   blocked: ['critical', 'Blocked'],
+  deleted: ['neutral', 'Deleted'],
 };
 export const UserStatusBadge = ({ status }: { status: UserStatus }) => <Badge tone={USER_STATUS[status][0]}>{USER_STATUS[status][1]}</Badge>;
 

@@ -44,6 +44,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
             <option value="blocked">Blocked</option>
+            <option value="deleted">Deleted by the owner</option>
           </select>
         </div>
         <div>
@@ -81,7 +82,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         {data.items.length === 0 ? (
           <EmptyState title="No users found" hint={filtered ? 'Try other filters.' : undefined} />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="tbl">
               <thead>
                 <tr>

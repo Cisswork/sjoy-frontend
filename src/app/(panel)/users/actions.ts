@@ -18,6 +18,28 @@ export async function changeUserStatus(userId: string, _prev: ActionState, form:
   return { ok: `The account is now ${LABEL[status] ?? status}.` };
 }
 
+// Turns VIP on (free days, added to a running membership) or off now. Not a payment.
+export async function setUserVip(userId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  if (!USER_ID.test(userId)) return { error: 'Unknown user.' };
+  const action = String(form.get('action') ?? '');
+  const daysRaw = String(form.get('days') ?? '').trim();
+  const reason = String(form.get('reason') ?? '').trim();
+  const fields = { reason, days: daysRaw };
+  if (action !== 'activate' && action !== 'deactivate') return { error: 'Choose what to do.', fields };
+  if (action === 'activate' && daysRaw && !/^\d{1,4}$/.test(daysRaw)) return { error: 'Enter the days as a whole number.', fields };
+  const body = { action, reason, ...(action === 'activate' && daysRaw ? { days: Number(daysRaw) } : {}) };
+  const r = await send<UserView>('POST', `/users/${userId}/vip`, body);
+  if (!r.ok) return { error: r.message, fields };
+  revalidatePath(`/users/${userId}`);
+  const until = r.data.user.vipExpiresAt;
+  return {
+    ok:
+      action === 'activate' && until
+        ? `VIP is on until ${new Date(until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}.`
+        : 'VIP is off now.',
+  };
+}
+
 export async function adjustUserCoins(userId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
   if (!USER_ID.test(userId)) return { error: 'Unknown user.' };
   const direction = String(form.get('direction') ?? '');

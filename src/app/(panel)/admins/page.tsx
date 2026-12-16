@@ -28,7 +28,7 @@ export default async function AdminsPage() {
       <PageHeader title="Admins" subtitle={`${active} active of ${items.length}. Who can log in to this panel, and what each may do.`} actions={<AddAdmin />} />
 
       <Card bodyClassName="">
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="tbl">
             <thead>
               <tr>

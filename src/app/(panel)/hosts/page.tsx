@@ -115,7 +115,7 @@ export default async function HostsPage({ searchParams }: { searchParams: Promis
             hint={view === 'pending' && !filtered ? 'New host applications from the app show up here.' : undefined}
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="tbl">
               <thead>
                 <tr>
