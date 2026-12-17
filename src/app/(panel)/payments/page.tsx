@@ -57,7 +57,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             </label>
             <div className="relative">
               <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-gray-400" aria-hidden />
-              <input id="q" name="q" defaultValue={q} placeholder="ord_ id, or the buyer's name, phone or usr_ id" className="input pl-9" maxLength={80} />
+              <input id="q" name="q" defaultValue={q} placeholder="ord_ id, Razorpay order_/pay_ id, or the buyer's name, phone or usr_ id" className="input pl-9" maxLength={80} />
             </div>
           </div>
           <div>
@@ -121,6 +121,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                     <td className="whitespace-nowrap">
                       <span className="font-medium text-gray-900">{fmtDateTime(o.createdAt)}</span>
                       <span className="block font-mono text-xs text-gray-500">{o.id}</span>
+                      {o.providerOrderId && <span className="block font-mono text-xs text-gray-400">{o.providerOrderId}</span>}
                     </td>
                     <td>
                       <Link href={`/users/${o.user.id}`} className="flex items-center gap-3 rounded-lg hover:text-brand-700">
