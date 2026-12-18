@@ -153,6 +153,7 @@ function ApplicationFacts({ a }: { a: Application }) {
         ['Age', String(a.age)],
         ['Gender', fmtGender(a.gender)],
         ['Applied', fmtDateTime(a.submittedAt)],
+        ['Host Agreement', a.agreementVersion ? `Accepted version ${a.agreementVersion}, ${fmtDateTime(a.agreementAcceptedAt)}` : 'Not accepted (applied before it existed)'],
         ['Reviewed', fmtDateTime(a.reviewedAt)],
         ...(a.rejectReason ? ([['Reject reason', a.rejectReason]] as [string, string][]) : []),
       ]}

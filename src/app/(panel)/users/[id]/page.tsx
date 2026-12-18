@@ -106,6 +106,10 @@ export default async function UserPage({ params, searchParams }: Props) {
               ['Joined', fmtDateTime(u.createdAt)],
               ['Last change', fmtDateTime(u.updatedAt)],
               ['Age confirmed (18+)', u.ageConfirmed ? (u.ageConfirmedAt ? `Yes, ${fmtDateTime(u.ageConfirmedAt)}` : 'Yes') : 'No'],
+              ['Terms accepted', u.termsVersion ? `Version ${u.termsVersion}, ${fmtDateTime(u.termsAcceptedAt)}` : 'Not yet'],
+              ...(u.hostAgreementVersion
+                ? ([['Host Agreement accepted', `Version ${u.hostAgreementVersion}, ${fmtDateTime(u.hostAgreementAcceptedAt)}`]] as [string, string][])
+                : []),
               ['Bio', u.bio || '—'],
             ]}
           />

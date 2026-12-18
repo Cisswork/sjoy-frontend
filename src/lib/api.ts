@@ -103,7 +103,7 @@ export async function get<T>(path: string, query?: Query): Promise<T> {
 }
 
 // For server actions: returns the error for the form instead of throwing; 401 -> login.
-export async function send<T>(method: 'POST' | 'PATCH' | 'DELETE', path: string, body: unknown = {}): Promise<Result<T>> {
+export async function send<T>(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body: unknown = {}): Promise<Result<T>> {
   const r = await request<T>(method, path, { body });
   if (!r.ok && r.status === 401) return toLogin(true);
   return r;

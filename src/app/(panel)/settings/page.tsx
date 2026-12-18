@@ -56,7 +56,7 @@ async function Prices({ readOnly }: { readOnly: boolean }) {
       <Card title="Voice rooms">
         <RoomsForm settings={settings} readOnly={readOnly} />
       </Card>
-      <Card title="App links and support">
+      <Card title="Support email">
         <LinksForm settings={settings} readOnly={readOnly} />
       </Card>
     </div>

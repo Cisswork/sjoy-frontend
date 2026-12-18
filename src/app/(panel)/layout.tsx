@@ -16,10 +16,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     const r = await request<Page<unknown>>('GET', path, { query });
     return r.ok ? r.data.total : 0;
   };
-  const [pendingKyc, pendingPayouts, openReports] = await Promise.all([
+  const [pendingKyc, pendingPayouts, openReports, waitingTickets] = await Promise.all([
     can(me, 'hosts.view') ? count('/hosts', { verification: 'pending', limit: 1 }) : 0,
     can(me, 'payouts.view') ? count('/payouts', { status: 'pending', limit: 1 }) : 0,
     can(me, 'reports.view') ? count('/reports', { status: 'open', limit: 1 }) : 0,
+    can(me, 'support.view') ? count('/support/tickets', { status: 'open', waiting: 'true', limit: 1 }) : 0,
   ]);
 
   const all: (NavItem & { show: boolean })[] = [
@@ -28,9 +29,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { show: can(me, 'users.view'), section: 'Manage', href: '/users', label: 'Users', icon: 'users' },
     { show: can(me, 'hosts.view'), section: 'Manage', href: '/hosts', label: 'Hosts & KYC', icon: 'hosts', badge: pendingKyc },
     { show: can(me, 'reports.view'), section: 'Manage', href: '/reports', label: 'Reports', icon: 'reports', badge: openReports },
+    { show: can(me, 'support.view'), section: 'Manage', href: '/support', label: 'Help & support', icon: 'support', badge: waitingTickets },
     { show: can(me, 'payouts.view'), section: 'Money', href: '/payouts', label: 'Payouts', icon: 'payouts', badge: pendingPayouts },
     { show: can(me, 'payments.view'), section: 'Money', href: '/payments', label: 'Payments', icon: 'payments' },
     { show: can(me, 'settings.view'), section: 'System', href: '/settings', label: 'Prices & settings', icon: 'settings' },
+    { show: can(me, 'legal.view'), section: 'System', href: '/legal', label: 'Legal pages', icon: 'legal' },
     { show: can(me, 'admins.manage'), section: 'System', href: '/admins', label: 'Admins', icon: 'admins' },
     { show: can(me, 'audit.view'), section: 'System', href: '/audit', label: 'Audit log', icon: 'audit' },
     { show: true, section: 'System', href: '/account', label: 'My account', icon: 'account' },

@@ -36,6 +36,9 @@ const ACTIONS: Record<string, string> = {
   'room.end': 'Ended voice room',
   'room.entry': 'Made room free / paid',
   'coins.adjust': 'Added / removed coins',
+  'page.update': 'Changed legal page',
+  'support.close': 'Closed support ticket',
+  'support.reopen': 'Reopened support ticket',
 };
 
 const OUTCOMES: Record<string, string> = { dismissed: 'Dismissed', warned: 'Warned', suspended: 'Suspended', blocked: 'Blocked' };
@@ -168,12 +171,45 @@ function summary(e: AuditEntry) {
           {reason && <span className="block text-gray-600">“{reason}”</span>}
         </>
       );
+    case 'page.update':
+      return (
+        <>
+          {show(d.page)}
+          {d.newVersion === true ? (
+            <>
+              {' '}
+              · <strong className="font-medium text-gray-900">new version {show(d.after?.version)}</strong> (everyone accepts again)
+            </>
+          ) : (
+            ` · version ${show(d.after?.version)} kept`
+          )}
+          <span className="block text-gray-600">
+            {show(d.before?.length)} → {show(d.after?.length)} characters
+            {d.before?.title !== d.after?.title && <>, title “{show(d.after?.title)}”</>}
+          </span>
+        </>
+      );
+    case 'support.close':
+    case 'support.reopen':
+      return (
+        <>
+          “{show(d.subject)}” from {show(d.user)}
+        </>
+      );
     default:
       return e.details ? JSON.stringify(e.details) : '—';
   }
 }
 
 function Target({ e }: { e: AuditEntry }) {
+  const page = e.targetType === 'page' ? String(e.details?.page ?? '') : '';
+  if (page) {
+    return (
+      <Link href={`/legal/${encodeURIComponent(page)}`} className="font-mono text-xs text-brand-700 hover:underline">
+        {page}
+      </Link>
+    );
+  }
   if (!e.targetId) return <>—</>;
   const href =
     e.targetType === 'user'
@@ -188,7 +224,9 @@ function Target({ e }: { e: AuditEntry }) {
             ? '/settings?tab=gifts'
             : e.targetType === 'report'
               ? `/reports/${e.targetId}`
-              : null;
+              : e.targetType === 'ticket'
+                ? `/support/${e.targetId}`
+                : null;
   if (href) {
     return (
       <Link href={href} className="font-mono text-xs text-brand-700 hover:underline">

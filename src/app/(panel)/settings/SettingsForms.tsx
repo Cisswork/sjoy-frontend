@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState, useEffect, useId, useState } from 'react';
 import { Pencil, Plus } from 'lucide-react';
 import { FormError, FormSuccess, Modal, SubmitButton } from '@/components/forms';
@@ -270,20 +271,19 @@ function LinkField({
 }
 
 export function LinksForm({ settings, readOnly }: { settings: Settings; readOnly: boolean }) {
-  const [terms, setTerms] = useState(settings.termsUrl ?? '');
-  const [privacy, setPrivacy] = useState(settings.privacyUrl ?? '');
-  const [guidelines, setGuidelines] = useState(settings.guidelinesUrl ?? '');
   const [email, setEmail] = useState(settings.supportEmail ?? '');
   return (
     <SectionForm section="links" readOnly={readOnly}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <LinkField id="termsUrl" label="Terms & Conditions link" type="url" value={terms} onChange={setTerms} disabled={readOnly} placeholder="https://…" />
-        <LinkField id="privacyUrl" label="Privacy Policy link" type="url" value={privacy} onChange={setPrivacy} disabled={readOnly} placeholder="https://…" />
-        <LinkField id="guidelinesUrl" label="Community guidelines link" type="url" value={guidelines} onChange={setGuidelines} disabled={readOnly} placeholder="https://…" />
         <LinkField id="supportEmail" label="Support email" type="email" value={email} onChange={setEmail} disabled={readOnly} placeholder="support@…" />
       </div>
       <p className="text-xs text-gray-500">
-        The app shows these at sign-up and in its settings. Links must start with https://. Leave a field empty to remove it.
+        Shown in the app and on the legal pages (Delete account, Privacy Policy). Leave it empty to remove it. The Terms, Privacy Policy, Community
+        Guidelines, Host Agreement and Delete account pages are written under{' '}
+        <Link href="/legal" className="font-medium text-brand-700 hover:underline">
+          Legal pages
+        </Link>
+        .
       </p>
     </SectionForm>
   );

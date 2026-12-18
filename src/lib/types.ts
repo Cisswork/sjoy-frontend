@@ -21,7 +21,11 @@ export type Permission =
   | 'live.end'
   | 'coins.adjust'
   | 'vip.manage'
-  | 'rooms.entry';
+  | 'rooms.entry'
+  | 'legal.view'
+  | 'legal.edit'
+  | 'support.view'
+  | 'support.reply';
 
 export interface Admin {
   id: string;
@@ -88,6 +92,11 @@ export interface AdminUserDetail extends AdminUser {
   gender: Gender | null;
   ageConfirmed: boolean;
   ageConfirmedAt: string | null;
+  // Terms & Conditions and Host Agreement versions this account accepted (null = never).
+  termsVersion: number | null;
+  termsAcceptedAt: string | null;
+  hostAgreementVersion: number | null;
+  hostAgreementAcceptedAt: string | null;
   hostOnlinePref: boolean;
   updatedAt: string;
 }
@@ -296,6 +305,9 @@ export interface KycDocument {
 
 export interface Application extends ApplicationSummary {
   gender: Gender | null;
+  // Host Agreement accepted with this application (null for applications from before it existed).
+  agreementVersion: number | null;
+  agreementAcceptedAt: string | null;
   documents: KycDocument[] | null;
 }
 
@@ -402,9 +414,6 @@ export interface Settings {
   // null: no limit. The last roomVipSeats seats are only for VIP members.
   roomListenerLimit: number | null;
   roomVipSeats: number;
-  termsUrl: string | null;
-  privacyUrl: string | null;
-  guidelinesUrl: string | null;
   supportEmail: string | null;
 }
 
@@ -438,11 +447,65 @@ export interface AuditEntry {
   id: string;
   action: string;
   admin: AdminRef | null;
-  targetType: 'user' | 'admin' | 'verification' | 'payout' | 'package' | 'gift' | 'report' | 'call' | 'room' | null;
+  targetType: 'user' | 'admin' | 'verification' | 'payout' | 'package' | 'gift' | 'report' | 'call' | 'room' | 'ticket' | 'page' | null;
   targetId: string | null;
   details: Record<string, unknown> | null;
   ip: string;
   createdAt: string;
+}
+
+// Legal pages the app opens in a WebView. Terms and Host Agreement are accepted by users / hosts.
+export type LegalSlug = 'terms' | 'privacy' | 'guidelines' | 'host-agreement' | 'delete-account';
+
+export interface LegalPage {
+  slug: LegalSlug;
+  title: string;
+  url: string;
+  version: number;
+  updatedAt: string;
+  acceptance: boolean;
+}
+
+export interface LegalPageDetail extends LegalPage {
+  content: string;
+  html: string;
+  document: string;
+  updatedBy: { id: string; name: string } | null;
+}
+
+// Help & Support tickets.
+export type SupportCategory = 'account' | 'payment' | 'calls' | 'host' | 'safety' | 'other';
+
+export interface Ticket {
+  id: string;
+  subject: string;
+  category: SupportCategory;
+  status: 'open' | 'closed';
+  lastMessage: { sender: 'user' | 'admin'; text: string; createdAt: string } | null;
+  unreadCount: number;
+  createdAt: string;
+  lastMessageAt: string;
+  closedAt: string | null;
+  closedBy: 'user' | 'admin' | null;
+  user: { id: string; displayName: string; status: UserStatus | null; isHost: boolean };
+  waitingForReply: boolean;
+  closedByAdmin: { id: string; name: string } | null;
+}
+
+export interface TicketMessage {
+  id: string;
+  sender: 'user' | 'admin';
+  senderName: string | null;
+  text: string;
+  createdAt: string;
+  admin: { id: string; name: string } | null;
+}
+
+export interface TicketView {
+  ticket: Ticket;
+  user: AdminUser | null;
+  messages: TicketMessage[];
+  hasOlder: boolean;
 }
 
 // What a server action hands back to its form.
