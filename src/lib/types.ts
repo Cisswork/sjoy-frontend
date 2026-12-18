@@ -178,13 +178,14 @@ export type ReportOutcome = 'dismissed' | 'warned' | 'suspended' | 'blocked';
 export interface ReportItem {
   id: string;
   reporter: UserRef;
-  targetType: 'user' | 'call' | 'room';
-  targetId: string;
+  // app: "Report a problem" from the app's Settings (no person; targetId and contextId are null).
+  targetType: 'user' | 'call' | 'room' | 'app';
+  targetId: string | null;
   target: UserRef | null;
   // Who it is about: the user, the other side of the call, or the room host.
   subject: UserRef | null;
-  contextType: 'chat' | 'call' | 'room';
-  contextId: string;
+  contextType: 'chat' | 'call' | 'room' | 'settings';
+  contextId: string | null;
   reason: string;
   details: string;
   status: 'open' | 'closed';
@@ -247,8 +248,8 @@ export interface ReportView {
   subjectStats: { reportsTotal: number; reportsOpen: number } | null;
   lastStatusChange: StatusChange | null;
   context: {
-    type: 'chat' | 'call' | 'room';
-    id: string;
+    type: 'chat' | 'call' | 'room' | 'settings';
+    id: string | null;
     messages: ChatEvidenceMessage[] | null;
     hasOlder: boolean;
     call: CallSummary | null;

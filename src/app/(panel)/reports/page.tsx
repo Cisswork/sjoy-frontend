@@ -27,7 +27,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const view = VIEWS.some((v) => v.key === statusParam) ? statusParam : 'open';
   const q = param(sp, 'q');
   const reason = REASONS.includes(param(sp, 'reason')) ? param(sp, 'reason') : '';
-  const targetType = ['user', 'call', 'room'].includes(param(sp, 'targetType')) ? param(sp, 'targetType') : '';
+  const targetType = ['user', 'call', 'room', 'app'].includes(param(sp, 'targetType')) ? param(sp, 'targetType') : '';
   const subject = USER_ID.test(param(sp, 'subject')) ? param(sp, 'subject') : '';
   const page = param(sp, 'page');
 
@@ -96,6 +96,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <option value="user">A person</option>
               <option value="call">A call</option>
               <option value="room">A voice room</option>
+              <option value="app">A problem with the app</option>
             </select>
           </div>
           <button type="submit" className="btn btn-primary">
@@ -157,7 +158,11 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                     <td className="text-gray-700">{r.reporter.displayName || r.reporter.id}</td>
                     <td className="whitespace-nowrap text-gray-600">
                       {WHERE[r.contextType]}
-                      {r.targetType !== 'user' && <span className="block text-xs text-gray-500">{titleCase(r.targetType)} reported</span>}
+                      {r.targetType === 'app' ? (
+                        <span className="block text-xs text-gray-500">App problem</span>
+                      ) : (
+                        r.targetType !== 'user' && <span className="block text-xs text-gray-500">{titleCase(r.targetType)} reported</span>
+                      )}
                     </td>
                     <td className="whitespace-nowrap text-gray-600">
                       {fmtDateTime(r.createdAt)}

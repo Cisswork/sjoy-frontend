@@ -19,6 +19,13 @@ const DONE: Record<string, string> = {
   blocked: 'Closed and the account is blocked.',
 };
 
+const CONTEXT_TITLE: Record<ReportView['context']['type'], string> = {
+  chat: 'The chat',
+  call: 'The call',
+  room: 'The voice room',
+  settings: 'Where it came from',
+};
+
 const OUTCOME_TEXT: Record<string, string> = {
   dismissed: 'Dismissed, no action',
   warned: 'Warned',
@@ -85,11 +92,17 @@ export default async function ReportPage({
           <Card title="What the reporter said">
             <p className="text-[15px] text-gray-900">{r.details ? `“${r.details}”` : <span className="text-gray-500">No details written. Reason only: {r.reason}.</span>}</p>
             <p className="mt-2 text-xs text-gray-500">
-              Reported {r.targetType === 'user' ? 'the person' : `the ${r.targetType}`} <span className="font-mono">{r.targetId}</span>
+              {r.targetType === 'app' ? (
+                'A problem with the app, sent from Settings. There is no person to act on: reply to the user outside the app if needed, then close it.'
+              ) : (
+                <>
+                  Reported {r.targetType === 'user' ? 'the person' : `the ${r.targetType}`} <span className="font-mono">{r.targetId}</span>
+                </>
+              )}
             </p>
           </Card>
 
-          <Card title={context.type === 'chat' ? 'The chat' : context.type === 'call' ? 'The call' : 'The voice room'} bodyClassName={context.messages?.length ? '' : 'p-5'}>
+          <Card title={CONTEXT_TITLE[context.type]} bodyClassName={context.messages?.length ? '' : 'p-5'}>
             <Evidence v={v} />
           </Card>
 
@@ -106,7 +119,8 @@ export default async function ReportPage({
             </Card>
           )}
 
-          <Card title="Other reports about this person" bodyClassName="">
+          {r.targetType !== 'app' && (
+            <Card title="Other reports about this person" bodyClassName="">
             {v.otherReports.length === 0 ? (
               <p className="px-6 py-5 text-sm text-gray-500">{subject ? 'None. This is the first report about them.' : 'Not known.'}</p>
             ) : (
@@ -140,12 +154,15 @@ export default async function ReportPage({
                 </table>
               </div>
             )}
-          </Card>
+            </Card>
+          )}
         </div>
 
         <div className="space-y-5">
-          <Card title="Reported person">
-            {subject ? (
+          <Card title={r.targetType === 'app' ? 'About' : 'Reported person'}>
+            {r.targetType === 'app' ? (
+              <p className="text-sm text-gray-500">The app itself, not a person.</p>
+            ) : subject ? (
               <>
                 <Person u={subject} />
                 <div className="mt-4">
