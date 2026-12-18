@@ -163,6 +163,7 @@ function ApplicationFacts({ a }: { a: Application }) {
 
 function Documents({ hostId, application: a, large = false }: { hostId: string; application: Application; large?: boolean }) {
   if (!a.documents) return <Notice>Your role cannot see ID documents.</Notice>;
+  if (a.documents.length === 0) return <Notice>The ID documents were erased 180 days after the account was deleted.</Notice>;
   return (
     <div className={`grid gap-4 ${large ? 'sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'}`}>
       {a.documents.map((d) => {

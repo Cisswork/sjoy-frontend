@@ -90,8 +90,11 @@ export default async function UserPage({ params, searchParams }: Props) {
       {deleted && (
         <div className="mb-5">
           <Notice>
-            The owner deleted this account in the app on {fmtDateTime(u.deletedAt)}. Their profile was cleared and they were logged out; coin, payment,
-            call and report records stay. A deleted account cannot be changed. The phone shown is the number it had; it is removed 180 days after the deletion.
+            The owner deleted this account on {fmtDateTime(u.deletedAt)}. Their profile was cleared and they were logged out; coin, payment, call and
+            report records stay. A deleted account cannot be changed.{' '}
+            {u.erasedAt
+              ? `On ${fmtDateTime(u.erasedAt)}, 180 days later, its number, chats, voice notes, ID documents, payout details and support tickets were erased.`
+              : 'The phone shown is the number it had. 180 days after the deletion the number, chats, voice notes, ID documents, payout details and support tickets are erased.'}
           </Notice>
         </div>
       )}

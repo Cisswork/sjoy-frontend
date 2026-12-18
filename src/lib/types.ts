@@ -76,6 +76,8 @@ export interface AdminUser {
   status: UserStatus;
   // When the owner deleted the account; phone is then the number it had.
   deletedAt: string | null;
+  // When what was kept for 180 days after the deletion (number, chats, KYC files, payout details) was erased.
+  erasedAt: string | null;
   isVip: boolean;
   vipExpiresAt: string | null;
   hostVerification: HostVerification;
@@ -395,6 +397,8 @@ export interface PayoutView {
   host: AdminUser;
   details: PayoutDetails | null;
   detailsHidden: boolean;
+  // Erased 180 days after the host deleted the account.
+  detailsErased: boolean;
   history: Payout[];
 }
 

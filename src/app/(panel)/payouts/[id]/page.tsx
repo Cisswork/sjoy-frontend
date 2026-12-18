@@ -28,7 +28,7 @@ export default async function PayoutPage({
   if (!can(me, 'payouts.view')) return <Forbidden what="payouts" />;
   const { id } = await params;
   const done = DONE[param(await searchParams, 'done')];
-  const { payout: p, host, details, detailsHidden, history } = await get<PayoutView>(`/payouts/${encodeURIComponent(id)}`);
+  const { payout: p, host, details, detailsHidden, detailsErased, history } = await get<PayoutView>(`/payouts/${encodeURIComponent(id)}`);
   const canSettle = can(me, 'payouts.manage') && p.status === 'pending';
 
   return (
@@ -59,7 +59,7 @@ export default async function PayoutPage({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           <Card title={p.method === 'upi' ? 'Send to UPI' : 'Send to bank account'}>
-            <SendTo method={p.method} details={details} hidden={detailsHidden} />
+            <SendTo method={p.method} details={details} hidden={detailsHidden} erased={detailsErased} />
           </Card>
 
           {p.status !== 'pending' && (
@@ -147,8 +147,11 @@ function Row({ label, value, copy }: { label: string; value: string; copy?: bool
   );
 }
 
-function SendTo({ method, details, hidden }: { method: Payout['method']; details: PayoutDetails | null; hidden: boolean }) {
+function SendTo({ method, details, hidden, erased }: { method: Payout['method']; details: PayoutDetails | null; hidden: boolean; erased: boolean }) {
   if (hidden) return <p className="text-sm text-gray-600">Only Super Admin and Finance can see where to send the money.</p>;
+  if (erased) {
+    return <p className="text-sm text-gray-600">The {method === 'upi' ? 'UPI' : 'bank'} details were erased 180 days after the host deleted the account.</p>;
+  }
   if (!details) {
     return (
       <Notice tone="error">
