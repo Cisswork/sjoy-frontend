@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useId, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, RefreshCw, RotateCcw, Send } from 'lucide-react';
-import { FormError, FormSuccess, SubmitButton } from '@/components/forms';
+import { FormError, FormSuccess, FormWarning, SubmitButton } from '@/components/forms';
 import type { ActionState } from '@/lib/types';
 import { replyTicket, setTicketStatus } from '../actions';
 
@@ -71,7 +71,8 @@ export function ReplyForm({ ticketId, closed }: { ticketId: string; closed: bool
         className="input"
       />
       {state.error && <FormError>{state.error}</FormError>}
-      {state.ok && !text && <FormSuccess>{state.ok}</FormSuccess>}
+      {state.ok && !text && !state.warning && <FormSuccess>{state.ok}</FormSuccess>}
+      {state.warning && !text && <FormWarning>{state.warning}</FormWarning>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-gray-500">
           The user sees &ldquo;SJoy Support&rdquo;, not your name. They get a push.{closed && ' Replying opens the ticket again.'} Ctrl+Enter sends.

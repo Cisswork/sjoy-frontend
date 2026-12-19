@@ -512,10 +512,17 @@ export interface TicketView {
   hasOlder: boolean;
 }
 
+// The answer to a reply: whether the user's phone got the push, and if not, why.
+export interface TicketReply extends TicketView {
+  push: { status: 'sent' | 'no_device' | 'push_off' | 'not_configured' | 'failed' | 'pending'; devices: number };
+}
+
 // What a server action hands back to its form.
 export interface ActionState {
   error?: string;
   ok?: string;
+  // Done, but something to know: shown in amber instead of the green `ok`.
+  warning?: string;
   // What was typed, so the form shows it again after React resets it on an error.
   fields?: Record<string, string>;
   // A new admin password, shown once.

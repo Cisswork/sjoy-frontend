@@ -20,6 +20,14 @@ export function FormSuccess({ children }: { children: React.ReactNode }) {
   );
 }
 
+export function FormWarning({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-600/25 ring-inset">
+      {children}
+    </p>
+  );
+}
+
 // Copies a value (UPI ID, account number, a new password) and says so for 2 seconds.
 export function CopyButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
