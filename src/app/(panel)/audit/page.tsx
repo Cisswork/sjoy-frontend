@@ -39,6 +39,7 @@ const ACTIONS: Record<string, string> = {
   'page.update': 'Changed legal page',
   'support.close': 'Closed support ticket',
   'support.reopen': 'Reopened support ticket',
+  'notification.send': 'Sent notification',
 };
 
 const OUTCOMES: Record<string, string> = { dismissed: 'Dismissed', warned: 'Warned', suspended: 'Suspended', blocked: 'Blocked' };
@@ -196,6 +197,15 @@ function summary(e: AuditEntry) {
           “{show(d.subject)}” from {show(d.user)}
         </>
       );
+    case 'notification.send':
+      return (
+        <>
+          “{show(d.title)}” to{' '}
+          {d.audience === 'chosen'
+            ? `${show(d.recipients)} chosen ${d.recipients === 1 ? 'account' : 'accounts'}`
+            : `${d.audience === 'hosts' ? 'all hosts' : d.audience === 'users' ? 'all users' : 'everyone'} (${show(d.recipients)})`}
+        </>
+      );
     default:
       return e.details ? JSON.stringify(e.details) : '—';
   }
@@ -226,7 +236,9 @@ function Target({ e }: { e: AuditEntry }) {
               ? `/reports/${e.targetId}`
               : e.targetType === 'ticket'
                 ? `/support/${e.targetId}`
-                : null;
+                : e.targetType === 'broadcast'
+                  ? `/notifications/${e.targetId}`
+                  : null;
   if (href) {
     return (
       <Link href={href} className="font-mono text-xs text-brand-700 hover:underline">

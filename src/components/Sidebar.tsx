@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import {
   Activity,
   BadgeCheck,
+  Bell,
   FileText,
   Flag,
   LayoutDashboard,
@@ -31,6 +32,7 @@ const ICONS = {
   hosts: BadgeCheck,
   reports: Flag,
   support: LifeBuoy,
+  notifications: Bell,
   live: Activity,
   payouts: Wallet,
   payments: ReceiptIndianRupee,

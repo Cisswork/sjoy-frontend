@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Bell } from 'lucide-react';
 import { get, getMe } from '@/lib/api';
 import { can } from '@/lib/permissions';
 import { fmtDateTime, fmtDuration, fmtGender, fmtInr, fmtNumber, fmtPhone, param, titleCase } from '@/lib/format';
@@ -79,11 +80,19 @@ export default async function UserPage({ params, searchParams }: Props) {
           </span>
         }
         actions={
-          u.hostVerification !== 'none' && can(me, 'hosts.view') ? (
-            <Link href={`/hosts/${u.id}`} className="btn btn-secondary">
-              Host application
-            </Link>
-          ) : undefined
+          <>
+            {u.hostVerification !== 'none' && can(me, 'hosts.view') && (
+              <Link href={`/hosts/${u.id}`} className="btn btn-secondary">
+                Host application
+              </Link>
+            )}
+            {!deleted && can(me, 'notifications.send') && (
+              <Link href={`/notifications/new?to=${u.id}`} className="btn btn-secondary">
+                <Bell className="size-4" aria-hidden />
+                Send notification
+              </Link>
+            )}
+          </>
         }
       />
 

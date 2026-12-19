@@ -25,7 +25,8 @@ export type Permission =
   | 'legal.view'
   | 'legal.edit'
   | 'support.view'
-  | 'support.reply';
+  | 'support.reply'
+  | 'notifications.send';
 
 export interface Admin {
   id: string;
@@ -451,7 +452,7 @@ export interface AuditEntry {
   id: string;
   action: string;
   admin: AdminRef | null;
-  targetType: 'user' | 'admin' | 'verification' | 'payout' | 'package' | 'gift' | 'report' | 'call' | 'room' | 'ticket' | 'page' | null;
+  targetType: 'user' | 'admin' | 'verification' | 'payout' | 'package' | 'gift' | 'report' | 'call' | 'room' | 'ticket' | 'page' | 'broadcast' | null;
   targetId: string | null;
   details: Record<string, unknown> | null;
   ip: string;
@@ -515,6 +516,40 @@ export interface TicketView {
 // The answer to a reply: whether the user's phone got the push, and if not, why.
 export interface TicketReply extends TicketView {
   push: { status: 'sent' | 'no_device' | 'push_off' | 'not_configured' | 'failed' | 'pending'; devices: number };
+}
+
+// A notification an admin sent from the panel (subject and message).
+export type BroadcastAudience = 'chosen' | 'hosts' | 'users' | 'everyone';
+
+export interface Broadcast {
+  id: string;
+  audience: BroadcastAudience;
+  title: string;
+  message: string;
+  // A group is sent in the background: 'sending' until every account has it.
+  status: 'sending' | 'sent';
+  recipients: number;
+  // Accounts that have it in their notification list so far.
+  done: number;
+  // Accounts, not phones.
+  push: { sent: number; off: number; noPhone: number; failed: number };
+  admin: AdminRef | null;
+  createdAt: string;
+  finishedAt: string | null;
+}
+
+export interface BroadcastView {
+  notification: Broadcast;
+  // The chosen accounts; [] for a group.
+  users: AdminUser[];
+}
+
+export interface AudienceCounts {
+  everyone: number;
+  hosts: number;
+  users: number;
+  // false: the server has no Firebase key, so nobody gets a push (only the list row).
+  pushReady: boolean;
 }
 
 // What a server action hands back to its form.

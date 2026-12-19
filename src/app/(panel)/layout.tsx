@@ -30,6 +30,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { show: can(me, 'hosts.view'), section: 'Manage', href: '/hosts', label: 'Hosts & KYC', icon: 'hosts', badge: pendingKyc },
     { show: can(me, 'reports.view'), section: 'Manage', href: '/reports', label: 'Reports', icon: 'reports', badge: openReports },
     { show: can(me, 'support.view'), section: 'Manage', href: '/support', label: 'Help & support', icon: 'support', badge: waitingTickets },
+    { show: can(me, 'notifications.send'), section: 'Manage', href: '/notifications', label: 'Notifications', icon: 'notifications' },
     { show: can(me, 'payouts.view'), section: 'Money', href: '/payouts', label: 'Payouts', icon: 'payouts', badge: pendingPayouts },
     { show: can(me, 'payments.view'), section: 'Money', href: '/payments', label: 'Payments', icon: 'payments' },
     { show: can(me, 'settings.view'), section: 'System', href: '/settings', label: 'Prices & settings', icon: 'settings' },

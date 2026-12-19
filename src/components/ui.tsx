@@ -188,11 +188,12 @@ export function Details({ items }: { items: [string, React.ReactNode][] }) {
   );
 }
 
-export function Notice({ tone = 'info', children }: { tone?: 'info' | 'error' | 'success'; children: React.ReactNode }) {
+export function Notice({ tone = 'info', children }: { tone?: 'info' | 'error' | 'success' | 'warning'; children: React.ReactNode }) {
   const cls = {
     info: 'bg-brand-50 text-brand-700 ring-brand-600/20',
     error: 'bg-red-50 text-red-800 ring-red-600/20',
     success: 'bg-green-50 text-green-800 ring-green-600/20',
+    warning: 'bg-amber-50 text-amber-900 ring-amber-600/25',
   }[tone];
   return (
     <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-xl px-4 py-3 text-sm ring-1 ring-inset ${cls}`}>
